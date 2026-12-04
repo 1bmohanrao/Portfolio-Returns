@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612041336"></script>
+<script src="phone.js?v=202612041729"></script>
 </head>
 <body>
 
@@ -309,6 +309,7 @@ function payments(){
  <h2 class="sec">Statements in the app</h2>
  <div class="list">${(C.on_file||[]).map(s=>`<div class="item"><div class="ic" style="background:#f0f2f6">🏦</div><div class="main"><div class="t">${esc(s.bank)}</div><div class="m">${fd(s.from)} – ${fd(s.to)} · ${s.n} entries</div></div></div>`).join('')||'<div class="empty">No statements yet.</div>'}</div>
  <button class="btn" onclick="addSms()">Update from bank SMS</button>
+ <button class="btn sec" onclick="smsHelp()">How to set up bank SMS</button>
  <button class="btn sec" onclick="addStatement()">Add a bank statement (PDF)</button>
  <div class="ft">Payments marked SMS come from your bank's alerts and are confirmed when you add the statement. Add your latest statement each month. Earlier ones stay in the app, so only the new months are needed.</div>`}
 
@@ -338,6 +339,11 @@ async function addStatement(){
   dlg(`<div class="shead"><h2>✓ Statement added</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${(r.notes||[]).map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</div><button class="btn" onclick="dlgClose()">See payments</button>`);
  }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
 
+function smsHelp(){dlg(`<div class="shead"><h2>Set up bank SMS</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <div class="card"><b>1. Save the bank's SMS sender as a contact</b><p class="muted" style="margin:4px 0 0">When a bank SMS arrives, open it, tap the sender at the top (for example AX-SBIINB or VM-ICICIT) → Info → Create New Contact. Name it "SBI Alerts" or "ICICI Alerts". If the bank uses other senders too (AX-, VM-, JD-…), add each as another number on the same contact.</p></div>
+ <div class="card"><b>2. Make the automation</b><p class="muted" style="margin:4px 0 0">Shortcuts → Automation → + → Message. Sender: pick your bank contacts. Message Contains: <b>credited</b>. Choose Run Immediately and switch off Notify When Run → Next → New Blank Automation.</p></div>
+ <div class="card"><b>3. Add two actions</b><p class="muted" style="margin:4px 0 0"><b>Text</b>: type <code>=== </code>, tap Current Date, type <code> | </code>, tap Shortcut Input → Sender; new line; Shortcut Input → Content.<br><b>Append to Text File</b>: file path <code>bank_sms.txt</code>, Make New Line on → Done.</p></div>
+ <div class="card"><b>4. Use it</b><p class="muted" style="margin:4px 0 0">Payments → Update from bank SMS → iCloud Drive → Shortcuts → bank_sms.txt. The Mac reads the same file by itself when you press Check.</p></div>`)}
 async function addSms(){
  const fs=await pick('.txt',false);if(!fs.length)return;
  dlg(`<div class="shead"><h2>Reading bank SMS…</h2></div><div class="loading">Matching the alerts with your expected payments.</div>`);
