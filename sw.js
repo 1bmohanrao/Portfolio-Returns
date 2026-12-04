@@ -1,6 +1,6 @@
 // Keeps the app working offline: every file is cached on first use and served from the phone afterwards.
-const CACHE = 'returns-202612041134';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "full.html", "phone.js?v=202612041134", "manifest.webmanifest", "icon-180.png", "icon-512.png", "py/irr.py", "py/tax.py", "py/engine.py", "py/api.py", "py/prices.py", "py/risk.py", "vendor/pdf.worker.min.mjs", "vendor/LICENSE", "vendor/pdf.min.mjs", "pyodide/pyodide.asm.wasm", "pyodide/pyodide-lock.json", "pyodide/pyodide.js", "pyodide/pyodide.asm.js", "pyodide/python_stdlib.zip"]))); });
+const CACHE = 'returns-202612041315';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "full.html", "phone.js?v=202612041315", "manifest.webmanifest", "icon-180.png", "icon-512.png", "py/irr.py", "py/tax.py", "py/engine.py", "py/api.py", "py/prices.py", "py/risk.py", "vendor/pdf.worker.min.mjs", "vendor/LICENSE", "vendor/pdf.min.mjs", "pyodide/pyodide.asm.wasm", "pyodide/pyodide-lock.json", "pyodide/pyodide.js", "pyodide/pyodide.asm.js", "pyodide/python_stdlib.zip"]))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

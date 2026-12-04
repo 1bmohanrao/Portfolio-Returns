@@ -198,7 +198,8 @@ def report(today=None):
                 budget -= v * b["pd"]
         left -= amt
     if left > 1000:
-        m = _best_mix(bk, left, max(budget, left * bk[0]["pd"]))
+        rest = [b for b in bk if b["kind"] != "invoice"] or bk     # altGraaf stays within your sleeve
+        m = _best_mix(rest, left, max(budget, left * min(b["pd"] for b in rest)))
         if m:
             for k, v in m[1].items():
                 if v > 1000:
