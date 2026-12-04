@@ -1,0 +1,9 @@
+// Keeps the app working offline: every file is cached on first use and served from the phone afterwards.
+const CACHE = 'returns-202612040919';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "phone.js?v=202612040919", "manifest.webmanifest", "icon-180.png", "icon-512.png", "py/irr.py", "py/tax.py", "py/engine.py", "py/api.py", "py/prices.py", "py/risk.py", "vendor/pdf.worker.min.mjs", "vendor/LICENSE", "vendor/pdf.min.mjs", "pyodide/pyodide.asm.wasm", "pyodide/pyodide-lock.json", "pyodide/pyodide.js", "pyodide/pyodide.asm.js", "pyodide/python_stdlib.zip"]))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
+});
