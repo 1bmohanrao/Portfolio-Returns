@@ -1,6 +1,6 @@
 // iPhone app: runs the checker's own Python engine inside Safari (Pyodide), with the data kept on this phone only.
 (function(){
-const VERSION = '202612040950';
+const VERSION = '202612041134';
 const PYFILES = ['engine.py','irr.py','tax.py','risk.py','api.py','prices.py'];
 const boot = document.createElement('div');
 boot.id = 'boot';
@@ -125,9 +125,12 @@ function welcome() {
   <p><button class="btn" onclick="phoneImport()">Bring in data from the Mac…</button></p>`);
 }
 document.addEventListener('DOMContentLoaded', () => {
-  const h = document.querySelector('header') || document.body;
-  const b = document.createElement('button');
-  b.className = 'dataBtn'; b.textContent = 'Data'; b.onclick = () => window.phoneData();
+  if (document.getElementById('tabbar')) return;          // the app screens have their own Data menu
+  const h = document.querySelector('header'); if (!h) return;
+  const b = document.createElement('button');               // full view: a way back to the app
+  b.className = 'dataBtn'; b.textContent = '‹ App'; b.onclick = () => { location.href = './'; };
   h.appendChild(b);
+  const t = (location.hash || '').slice(1);
+  if (t) setTimeout(() => { const n = document.querySelector(`#nav button[data-t="${t}"]`); if (n) n.click(); }, 50);
 });
 })();

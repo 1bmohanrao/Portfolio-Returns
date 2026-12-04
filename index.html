@@ -2,320 +2,322 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Returns">
-<meta name="theme-color" content="#1f3a56">
-<title>Portfolio Returns Checker</title>
+<meta name="theme-color" content="#16324f">
+<title>Portfolio Returns</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--muted:#6b7078;--line:#e4e0d8;--accent:#2f5d8a;--accent2:#e8eef5;
---ok:#1f7a4d;--okbg:#e5f4ec;--bad:#b42318;--badbg:#fdecea;--warn:#9a6700;--warnbg:#fff4d6;--wait:#5b6472;--waitbg:#eef0f3}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:#1f3a56;color:#fff;padding:18px 28px 0}
-header h1{margin:0;font-size:22px;font-weight:600}
-header p{margin:2px 0 12px;color:#c9d6e3;font-size:14px}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:transparent;border:0;color:#c9d6e3;font-size:15px;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer}
-nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
-main{max-width:1240px;margin:0 auto;padding:22px 24px 80px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
-h2{font-size:18px;margin:0 0 10px}
-h3{font-size:16px;margin:0 0 8px}
+:root{--bg:#f2f2f7;--card:#fff;--ink:#111418;--muted:#6e7480;--line:#e5e5ea;--navy:#16324f;--navy2:#24507c;--blue:#0a6cd6;
+--green:#1d8a4e;--greenbg:#e3f5ea;--amber:#a86400;--amberbg:#fff1d6;--red:#c8281d;--redbg:#fde7e5;--grey:#8a8f98;--greybg:#eef0f3;
+--tab:84px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+.screen{display:none;padding:calc(env(safe-area-inset-top) + 8px) 16px 24px;max-width:720px;margin:0 auto}
+.screen.on{display:block}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:10px 2px 14px}
+.top h1{font-size:32px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.5px}
+.top .sub{color:var(--muted);font-size:14px;margin-top:3px}
+.hbtn{border:0;background:#fff;color:var(--blue);font-size:15px;font-weight:600;border-radius:18px;padding:8px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2.sec{font-size:20px;font-weight:700;margin:22px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2.sec small{font-size:14px;font-weight:500;color:var(--muted)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.hero{background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:18px 18px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(22,50,79,.25)}
+.hero .lbl{font-size:14px;opacity:.8}
+.hero .big{font-size:38px;font-weight:700;letter-spacing:-.8px;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.hero .row{display:flex;gap:18px;margin-top:10px;font-size:14px}
+.hero .row b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.up{color:#7ee2a8}.down{color:#ffb4ad}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat .lbl{font-size:13px;color:var(--muted)}
+.stat .v{font-size:24px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--muted)}
+.stat.g .v{color:var(--green)}.stat.a .v{color:var(--amber)}.stat.r .v{color:var(--red)}
+.list{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);position:relative}
+.item:last-child{border-bottom:0}
+.item.tap:active{background:#f4f4f7}
+.item .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.item .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .r{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.item .r b{display:block;font-size:16px}
+.item .r span{font-size:13px;color:var(--muted)}
+.item .chev{color:#c4c4c9;font-size:20px;margin-left:-4px}
+.edge{position:absolute;left:0;top:0;bottom:0;width:4px}
+.e-g{background:var(--green)}.e-a{background:#e39a14}.e-r{background:var(--red)}.e-n{background:transparent}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-right:4px;vertical-align:1px}
+.t-g{background:var(--greenbg);color:var(--green)}.t-a{background:var(--amberbg);color:var(--amber)}.t-r{background:var(--redbg);color:var(--red)}.t-n{background:var(--greybg);color:#505660}.t-b{background:#e4effc;color:var(--blue)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 6px}
+.grp b{font-size:15px;text-transform:uppercase;letter-spacing:.4px;color:#4a505a}
+.grp span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seg{display:flex;background:#e3e3e8;border-radius:10px;padding:2px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;padding:7px 4px;border-radius:8px;color:#333}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{width:100%;border:0;background:#e3e3e8;border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;background:var(--blue);color:#fff;font:inherit;font-weight:600;border-radius:12px;padding:13px;margin:8px 0}
+.btn.sec{background:#e4effc;color:var(--blue)}
+.btn:disabled{opacity:.5}
 .muted{color:var(--muted);font-size:14px}
-textarea{width:100%;min-height:170px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfaf7}
-button.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
-button.btn.sec{background:var(--accent2);color:var(--accent)}
-button.btn.small{padding:5px 10px;font-size:13px;border-radius:8px}
-button.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grow{flex:1}
-.verdict{font-size:20px;font-weight:600;padding:14px 18px;border-radius:12px;margin-bottom:14px}
-.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}.verdict.warn{background:var(--warnbg);color:var(--warn)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:6px}
-.tile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff}
-.tile:hover{border-color:var(--accent)}
-.tile.sel{outline:2px solid var(--accent)}
-.tile b{font-size:15px}.tile .big{font-size:22px;font-weight:600;margin:2px 0}
-.bar{height:8px;border-radius:5px;background:#eee;overflow:hidden;display:flex;margin-top:6px}
-.bar i{display:block;height:100%}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
-.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding:8px 6px;cursor:pointer;white-space:nowrap;user-select:none}
-td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
-tr.click{cursor:pointer}tr.click:hover td{background:#faf8f3}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
-.p-received{background:var(--okbg);color:var(--ok)}.p-missing{background:var(--badbg);color:var(--bad)}
-.p-amount_differs{background:var(--warnbg);color:var(--warn)}.p-waiting,.p-none,.p-not_checked{background:var(--waitbg);color:var(--wait)}
-.detail td{background:#fbfaf7;font-size:13px;color:#444}
-.pos{color:var(--ok)}.neg{color:var(--bad)}
-input,select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
-.form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
-dialog{border:0;border-radius:16px;padding:0;max-width:860px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-dialog .in{padding:20px 22px}
-dialog::backdrop{background:rgba(20,30,40,.45)}
-.sect-toggle{cursor:pointer}.sect-toggle:before{content:"▸ ";color:var(--muted)}.sect-toggle.open:before{content:"▾ "}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f3a56;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9}
-.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
-.hidden{display:none}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px}
-@keyframes s{to{transform:rotate(360deg)}}
-.phoneBtn{position:absolute;right:24px;top:18px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
-header{position:relative}
-.bars{display:flex;align-items:flex-end;gap:6px;height:140px;border-bottom:1px solid var(--line);position:relative;margin:10px 0 4px}
-.bars div{flex:1;background:#7da0c4;border-radius:4px 4px 0 0;position:relative}
-.bars div.over{background:#d9822b}
-.bars .pl{position:absolute;left:0;right:0;border-top:2px dashed var(--bad)}
-.barlab{display:flex;gap:6px;font-size:12px;color:var(--muted)}.barlab span{flex:1;text-align:center}
-@media (max-width:760px){
- body{font-size:15px} header{padding:14px 14px 0} header h1{font-size:19px} header p{display:none}
- nav button{padding:8px 10px;font-size:14px} main{padding:12px 10px 60px}
- .card{padding:14px 12px;border-radius:12px}
- table{display:block;overflow-x:auto;white-space:nowrap;font-size:13px}
- td,th{padding:7px 5px} .tiles{grid-template-columns:1fr 1fr;gap:8px} .tile .big{font-size:18px}
- .verdict{font-size:17px} .phoneBtn{display:none} dialog .in{padding:16px}
-}
-.bars .stack{height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:none!important}
-.bars .stack i{display:block;width:100%}
-i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:15px}
+.meter{height:10px;border-radius:6px;background:#e9e9ee;position:relative;margin:10px 0 4px;overflow:visible}
+.meter i{position:absolute;top:0;bottom:0;left:0;border-radius:6px}
+.meter .mk{position:absolute;top:-5px;width:3px;height:20px;background:#111;border-radius:2px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.ladder{display:flex;gap:3px;margin:10px 0 6px}
+.ladder div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:6px;background:#f0f0f4;color:#777}
+.ladder div.pool{outline:2.5px solid #111}
+.ladder div.lim{box-shadow:inset 0 -3px 0 var(--blue)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+nav#tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(249,249,251,.94);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid #d8d8dd;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav#tabbar button{flex:1;border:0;background:none;color:#8e8e93;font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;position:relative}
+nav#tabbar button svg{width:26px;height:26px}
+nav#tabbar button.on{color:var(--blue)}
+nav#tabbar .badge{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;border-radius:9px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+dialog#dlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:92vh;border-radius:18px 18px 0 0;background:var(--bg);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+dialog#dlg[open]{animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
+#dlgIn{padding:8px 16px calc(24px + env(safe-area-inset-bottom));overflow:auto;max-height:92vh}
+.grab{width:40px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 10px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.shead h2{margin:0;font-size:22px}
+.x{border:0;background:#e3e3e8;border-radius:50%;width:30px;height:30px;font-size:16px;color:#555;flex:none}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:88vw;text-align:center}
+#toast.on{opacity:1}
+.spark{display:block;width:100%;height:56px}
+.loading{padding:40px 0;text-align:center;color:var(--muted)}
+.ft{font-size:12px;color:var(--muted);text-align:center;margin:16px 0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<style>#boot{position:fixed;inset:0;background:#1f3a56;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99;font:17px -apple-system,sans-serif}
+<style>#boot{position:fixed;inset:0;background:#16324f;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99;font:17px -apple-system,sans-serif}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
-#boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}
-.dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
-header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
+#boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612040950"></script>
+<script src="phone.js?v=202612041134"></script>
 </head>
 <body>
-<header>
-  <h1>Portfolio Returns Checker</h1>
-  <button class="phoneBtn hidden" id="phoneBtn" onclick="phoneDlg()">📱 Use on iPhone</button>
-  <p>Are all my bond, invoice-discounting and dividend returns reaching the bank? · How are my funds and shares doing?</p>
-  <nav id="nav">
-    <button data-t="check" class="on">① Check my returns</button>
-    <button data-t="portfolio">② My portfolio</button>
-    <button data-t="perf">③ How investments are doing</button>
-    <button data-t="irr">④ IRR</button>
-    <button data-t="cash">⑤ Risk & reinvest</button>
-    <button data-t="tax">⑥ Tax</button>
-    <button data-t="runs">⑦ Past checks</button>
-  </nav>
-</header>
-<main>
 
-<!-- ============ CHECK ============ -->
-<section id="t-check">
-  <div class="card" id="pasteCard">
-    <h2>Paste your bank statement(s)</h2>
-    <p class="muted">Open the statement PDFs from your banks (you can pick several at once, e.g. ICICI FY 2025-26, SBI FY 2025-26 and SBI 2026), or drag them onto the box, or paste the statement text. Overlapping statements of the same account are fine: each transaction is counted once. Every statement you load is kept in the app, so files loaded one after another all count together. Any period works. Add a second box for another bank account (for example the one that receives dividends).</p>
-    <div id="onFile" class="muted" style="margin:8px 0"></div>
-    <div id="boxes"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn sec" onclick="addBox()">+ Another bank statement</button>
-      <span class="grow"></span>
-      <button class="btn" id="goBtn" onclick="runCheck()">Check returns</button>
-    </div>
-  </div>
+<section class="screen on" id="s-home"></section>
+<section class="screen" id="s-inv"></section>
+<section class="screen" id="s-pay"></section>
+<section class="screen" id="s-plan"></section>
+<section class="screen" id="s-more"></section>
 
-  <div id="result" class="hidden">
-    <div class="verdict" id="verdict"></div>
-    <div class="card">
-      <div class="row"><h2 class="grow" id="periodTitle"></h2>
-        <button class="btn sec small" onclick="downloadCsv()">Download table (CSV)</button>
-        <button class="btn small" id="saveBtn" onclick="saveRun()">Save this check</button>
-        <button class="btn sec small" onclick="newCheck()">New check</button></div>
-      <p class="muted" id="notes"></p>
-      <div class="tiles" id="tiles"></div>
-      <div class="row">
-        <div class="chips" id="statusChips"></div><span class="grow"></span>
-        <input id="q" placeholder="Search holding…" oninput="drawRows()">
-      </div>
-      <table id="rt"><thead><tr>
-        <th data-k="status">Status</th><th data-k="due">Due</th><th data-k="name">Holding</th><th data-k="platform">Platform</th>
-        <th data-k="expected" class="num">Expected ₹</th><th data-k="got_date">Received on</th><th data-k="got" class="num">Received ₹</th><th data-k="bank">Bank</th>
-      </tr></thead><tbody></tbody></table>
-      <p class="muted">Click a row for details. Expected amounts are after 10% TDS (tax-free bonds have none). Bond amounts are estimates (face × coupon × days), so small differences are normal.</p>
-    </div>
+<nav id="tabbar">
+ <button data-s="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+ <button data-s="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4M8 17h7"/></svg>Investments</button>
+ <button data-s="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Payments<span class="badge" id="payBadge" hidden></span></button>
+ <button data-s="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Risk &amp; plan</button>
+ <button data-s="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More</button>
+</nav>
 
-    <div class="card"><h3 class="sect-toggle open" onclick="tog(this)">Dividends and REIT / InvIT distributions</h3>
-      <div><p class="muted">REITs and InvITs pay about every quarter, so each should show at least one credit in 3 months. Shares pay only when the company declares a dividend, so "none seen" is not a problem by itself. If dividends go to another bank, paste that statement too.</p>
-      <table id="distT"></table></div></div>
-
-    <div class="card"><h3 class="sect-toggle open" onclick="tog(this)">Possible new investments (money sent to investment sites)</h3>
-      <div><p class="muted">Debits to Zerodha, Grip, Wint, altGraaf and similar. If one is a new bond or deal, add it so future checks expect its payments.</p>
-      <table id="buyT"></table></div></div>
-
-    <div class="card"><h3 class="sect-toggle open" onclick="tog(this)">Credits I could not place</h3>
-      <div><p class="muted">Teach the checker: pick the holding a credit belongs to (it remembers a word from the description), or hide credits that are not investments (pension, refunds…).</p>
-      <table id="unkT"></table></div></div>
-
-    <div class="card"><h3 class="sect-toggle" onclick="tog(this)">Other credits from my investments (not on the schedule)</h3>
-      <div class="hidden"><p class="muted">Recognised by name but not expected on these dates: early principal, final payments of matured bonds, refunds.</p>
-      <table id="extraT"></table></div></div>
-
-    <div class="card"><h3 class="sect-toggle" onclick="tog(this)">Coming up in the next 30 days</h3>
-      <div class="hidden"><table id="upT"></table></div></div>
-  </div>
-</section>
-
-<!-- ============ PORTFOLIO ============ -->
-<section id="t-portfolio" class="hidden">
-  <div class="card">
-    <div class="row"><h2 class="grow">My holdings</h2>
-      <button class="btn sec" onclick="platDlg()">My platforms</button>
-      <button class="btn" onclick="openForm()">+ Add an investment</button></div>
-    <div class="row">
-      <div class="chips" id="catChips"></div><span class="grow"></span>
-      <select id="pfStatus" onchange="drawPortfolio()"><option value="active">Active</option><option value="closed">Closed / matured</option><option value="all">All</option></select>
-      <input id="pq" placeholder="Search…" oninput="drawPortfolio()">
-    </div>
-    <table id="pt"></table>
-    <p class="muted">Click a holding to edit it, mark it matured or sold, or add a word the bank uses for it. Every change is saved with a backup and logged in <code>data/portfolio_changes.csv</code>.</p>
-  </div>
-  <div class="card"><h2>Sync with my investment sites</h2>
-    <p class="muted"><b>How:</b> log in to Zerodha, Grip, Wint Wealth, altGraaf, 360 ONE (and any other site) in Chrome, then ask Claude: <i>"sync my portfolio from the sites"</i>. Claude only reads your holdings pages (never buys, sells or moves money) and saves one list per site. They appear here, cross-checked with your last bank statement:
-    new buys (and the payment that paid for them), amounts that changed, and holdings that disappeared (and whether the money came back). Nothing changes in your portfolio until you press Add or Update.</p>
-    <div id="snaps"></div></div>
-  <div class="card"><h3 class="sect-toggle" onclick="tog(this)">Recent portfolio changes</h3><div class="hidden"><table id="chg"></table></div></div>
-</section>
-
-<!-- ============ PERFORMANCE ============ -->
-<section id="t-perf" class="hidden">
-  <div class="card">
-    <div class="row"><h2 class="grow">Funds, shares, ETFs, REITs and InvITs</h2>
-      <select id="owner" onchange="drawPerf()"><option value="">Everyone</option><option>You</option><option>Lalitha</option></select>
-      <button class="btn" id="perfBtn" onclick="loadPerf(true)">Refresh prices</button></div>
-    <p class="muted" id="perfNote">Prices load from public Upstox and AMFI data (no login). "Value now" scales the 21 Nov 2026 portfolio value by the price change since then.</p>
-    <div class="tiles" id="perfTiles"></div>
-    <div class="chips" id="perfChips"></div>
-    <table id="perfT"></table>
-  </div>
-  <div class="card"><h2>Fixed income: money received in the last 3 months</h2>
-    <p class="muted">From saved checks (and the Apr–Nov 2026 SBI history). Annualised yield = income × 4 ÷ amount outstanding.</p>
-    <table id="incT"></table></div>
-</section>
-
-<!-- ============ IRR ============ -->
-<section id="t-irr" class="hidden">
-  <div class="card">
-    <div class="row"><h2 class="grow">My investment pool, treated like my own fund</h2></div>
-    <div class="row" style="margin-bottom:8px">
-      <label class="muted">Pool ₹ <input id="poolAmt" type="number" step="100000" style="width:9em"></label>
-      <label class="muted">from <input id="poolStart" type="date"></label>
-      <label class="muted">Idle cash earns <input id="idleRate" type="number" step="0.25" style="width:4.5em">% a year</label>
-      <button class="btn small" onclick="savePool()">Recalculate</button>
-    </div>
-    <div class="tiles" id="irrTiles"></div>
-    <h3 style="margin-top:14px">Where the pool's money was, month by month</h3>
-    <div class="row muted" style="gap:14px;font-size:13px"><span><i class="lg" style="background:var(--ok)"></i> In investments</span><span><i class="lg" style="background:#5b8def"></i> In funds (Grip sweep, liquid)</span><span><i class="lg" style="background:#e0a100"></i> Idle cash</span></div>
-    <div class="bars" id="bars"></div><div class="barlab" id="barlab"></div>
-    <p class="muted" id="poolNote"></p>
-  </div>
-  <div class="card">
-    <div class="row"><h2 class="grow">IRR of each investment</h2>
-      <select id="irrStatus" onchange="drawIrr()"><option value="active">Active</option><option value="closed">Repaid / matured</option><option value="all">All</option></select></div>
-    <div class="chips" id="irrChips"></div>
-    <table id="irrT"></table>
-    <p class="muted">IRR so far = XIRR of what you paid, every credit received in the bank (after 10% TDS), and today's value of what is still invested (cost moving to face value by maturity, plus interest earned since the last payment). Expected IRR = the platform's yield at purchase, before tax. Bank records start on 1 Apr 2026, so holdings bought earlier without a platform schedule are measured from that date. Click a row for how it was worked out.</p>
-  </div>
-</section>
-
-<!-- ============ CASH TO REINVEST ============ -->
-<section id="t-cash" class="hidden">
-  <div class="card"><div class="row"><h2 class="grow">How risky is the ₹50 L pool?</h2><button class="btn sec small" onclick="riskSetDlg()">Assumptions</button></div>
-    <div class="tiles" id="riskTiles"></div>
-    <h3 style="margin-top:14px">Return after tax you can expect at each risk level</h3>
-    <table id="frontT"></table>
-    <p class="muted" id="frontNote"></p></div>
-  <div class="card"><h2>Plan for the money available now</h2><div id="planBox"></div></div>
-  <div class="tiles" id="cashTiles"></div>
-  <div class="card"><h2>Money in funds</h2><table id="fundT"></table>
-    <p class="muted">Grip sweep / Infinite funds and, later, your liquid fund. Values as last read from the platform; they update at each monthly site sync. To add one: ② My portfolio → Add, type Mutual fund, and choose "Grip sweep / parking fund".</p></div>
-  <div class="card"><h2>Coming back in the next 30 days</h2><table id="soonT"></table></div>
-  <div class="card"><h2>Risk of each investment</h2><table id="riskT"></table>
-    <p class="muted">Chance of default a year = Crisil Ratings' long-run average for that rating × your safety margin. Unrated investments use an assumed rating (shown in grey); set your own with "Risk rating to use" in ② My portfolio.</p></div>
-  <div class="card"><h2>Biggest exposures</h2><table id="issT"></table></div>
-  <div class="card"><div class="row"><h2 class="grow">Opportunities on your platforms</h2>
-    <select id="oppSort" onchange="drawCash()"><option value="safe">Safest first (altGraaf, then AAA → BBB)</option><option value="yield">Highest yield first</option></select>
-    <label class="muted"><input type="checkbox" id="oppFit" onchange="drawCash()"> Only what fits the idle cash</label></div>
-    <p class="muted" id="oppNote"></p><table id="oppT"></table>
-    <p class="muted">Read from the platforms' public deal lists while you are logged in, once a month or when you ask. Read only: nothing is ever bought from here. Always read the offer document on the platform before investing.</p></div>
-</section>
-
-<!-- ============ TAX ============ -->
-<section id="t-tax" class="hidden">
-  <div class="card"><div class="row"><h2 class="grow">Investment income for your tax return</h2>
-    <select id="taxFy" onchange="loadTax()"></select> <select id="taxOwner" onchange="loadTax()"></select></div>
-    <p class="muted" id="taxNote"></p>
-    <div class="tiles" id="taxTiles"></div></div>
-  <div class="card"><h2>Interest: bonds, PTCs / SDIs, invoice deals</h2><table id="taxInt"></table>
-    <p class="muted">Income from other sources, taxed at your slab rate. "Before TDS" = the interest part of what you received ÷ 0.9; the 10% TDS shows in Form 26AS / AIS and counts as tax already paid. AIS lists the interest each issuer paid you: use it to confirm rows marked ⚠.</p></div>
-  <div class="card"><h2>Dividends from shares and ETFs</h2><table id="taxDiv"></table>
-    <p class="muted">Every dividend credit in the bank statements is listed, including companies not in your portfolio list. Taxed at slab rate. Companies deduct 10% TDS only when they pay you more than ₹10,000 in the year.</p></div>
-  <div class="card"><h2>REIT and InvIT payouts, split by type</h2><table id="taxReit"></table>
-    <p class="muted">Each payout mixes interest, dividend, rent and repayment of debt, and each part is taxed differently. Enter the split (in %) from the trust's payout notice or the annual tax statement it sends you (click a row). Until a split is entered, the whole payout is treated as taxable interest, to be safe.<br>
-    Interest and rent: slab rate, 10% TDS. Dividend: exempt (for FY 2025-26 only where the SPV did not choose the 22% company-tax regime; the trust's notice shows this as "exempt" or "taxable" dividend). Repayment of debt: not taxed until all such repayments add up to more than what you paid for the units.</p></div>
-  <div class="card"><h2>Tax-free bond interest</h2><table id="taxEx"></table><p class="muted">Exempt. Report it under exempt income in the return.</p></div>
-  <div class="card"><h2>Bonds repaid or sold in the year</h2><table id="taxGain"></table>
-    <p class="muted">Gain = principal back − what you paid. Listed bond held over 12 months: long-term gain taxed at 12.5% (no indexation). Otherwise, and always for unlisted debentures: slab rate. Mutual fund and share sales are not here; use the capital-gains statement from 360 ONE and Zerodha.</p></div>
-  <p class="muted" style="padding:0 6px">These are the figures for your return, worked out from your bank statements and portfolio. Rules as understood in Dec 2026; please confirm with your CA before filing, and match the TDS with Form 26AS / AIS.</p>
-</section>
-
-<!-- ============ RUNS ============ -->
-<section id="t-runs" class="hidden">
-  <div class="card"><h2>Past checks</h2><table id="runT"></table>
-  <p class="muted">Click a check to open it again.</p></div>
-</section>
-</main>
-
-<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
-<div class="toast" id="toast"></div>
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div id="toast"></div>
 
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const inr=x=>x==null||x===''?'–':Number(x).toLocaleString('en-IN',{maximumFractionDigits:0});
-const inr2=x=>x==null?'–':Number(x).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const pct=x=>x==null?'–':`<span class="${x>=0?'pos':'neg'}">${x>0?'+':''}${x.toFixed(1)}%</span>`;
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmtD=s=>s?new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'–';
-const CAT={bond:'Bonds / NCDs',ptc:'Securitised debt (PTC)',invoice:'Invoice discounting (altGraaf)',taxfree:'Tax-free bonds',stock:'Shares',etf:'ETFs',mf:'Mutual funds',reit:'REITs',invit:'InvITs'};
-const ST={received:'Received',amount_differs:'Amount differs',missing:'Missing',waiting:'Not due yet',none:'None seen',not_checked:'No statement'};
+function dlg(html){$('#dlgIn').innerHTML='<div class="grab"></div>'+html;const d=$('#dlg');if(!d.open)d.showModal();$('#dlgIn').scrollTop=0}
+function dlgClose(){$('#dlg').close()}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')dlgClose()});
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
 async function api(p,body){return await PHONE_API(p,body)}
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3500)}
-function tog(h){h.classList.toggle('open');h.nextElementSibling.classList.toggle('hidden')}
-$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+b.dataset.t));
-  if(b.dataset.t==='portfolio')loadPortfolio(); if(b.dataset.t==='perf')loadPerf(false); if(b.dataset.t==='runs')loadRuns(); if(b.dataset.t==='irr')loadIrr(); if(b.dataset.t==='cash')loadCash(); if(b.dataset.t==='tax')loadTax();});
+const inr=n=>n==null?'—':'₹'+Math.round(n).toLocaleString('en-IN');
+const lakh=n=>{if(n==null)return '—';const a=Math.abs(n),s=n<0?'−':'';
+ if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(a>=1e6?1:2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const pct=(n,d=2)=>n==null?'—':(+n).toFixed(d)+'%';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{if(!s)return '—';const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()]+' '+String(d.getFullYear()).slice(2)};
+const fdl=s=>{if(!s)return '—';const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const today=new Date();today.setHours(0,0,0,0);
+const days=s=>s?Math.round((new Date(s+'T00:00')-today)/864e5):null;
+const CAT={bond:'Bonds',ptc:'PTCs / SDIs',invoice:'altGraaf invoice deals',taxfree:'Tax-free bonds',stock:'Shares',etf:'ETFs',mf:'Mutual funds',reit:'REITs',invit:'InvITs'};
+const CAT1={bond:'Bond',ptc:'PTC / SDI',invoice:'Invoice deal',taxfree:'Tax-free bond',stock:'Share',etf:'ETF',mf:'Mutual fund',reit:'REIT',invit:'InvIT'};
+const ICON={bond:'📄',ptc:'🧾',invoice:'⏱️',taxfree:'🏛️',stock:'📈',etf:'📊',mf:'🪙',reit:'🏢',invit:'🛣️'};
+const NOTCH=['AAA','AA+','AA','AA-','A+','A','A-','BBB+','BBB','BBB-','BB+','BB','BB-','B+','B','B-','C'];
+function cleanR(r){if(!r)return '';const m=String(r).toUpperCase().replace(/\(.*?\)/g,'').match(/(AAA|AA[+-]?|A[+-]?|BBB[+-]?|BB[+-]?|B[+-]?|C)(?![A-Z])/);return m?m[1]:''}
+function rTone(r){const i=NOTCH.indexOf(cleanR(r));if(i<0)return 'n';if(i<=6)return 'g';if(i<=9)return 'a';return 'r'}
+const TONEWORD={g:'safe',a:'moderate risk',r:'high risk',n:'not rated'};
 
-/* ---------- paste boxes ---------- */
-let nBox=0;
-function addBox(){const i=nBox++;const d=document.createElement('div');d.style.marginTop='10px';
- d.innerHTML=`<div class="row" style="margin-bottom:4px"><b class="grow">Statement ${i+1}</b><span class="muted st"></span><label class="btn sec small" style="cursor:pointer">Open PDF / CSV file…<input type="file" accept=".pdf,.csv,.txt,.tsv,application/pdf" multiple hidden></label></div><textarea placeholder="Open the SBI PDF with the button above (or drag it here), or paste: Date · Description · Debit · Credit · Balance …"></textarea>`;
- const ta=d.querySelector('textarea'),st=d.querySelector('.st');
- const load=async f=>{if(!f)return;st.textContent='Reading '+f.name+'…';
-  try{if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){ta.value=await pdfToText(new Uint8Array(await f.arrayBuffer()));}else{ta.value=await f.text()}
-   st.textContent=f.name+' loaded ('+ta.value.split('\n').length+' lines)'}catch(e){st.textContent='';toast(e.message)}};
- d.querySelector('input').onchange=e=>{const fs=[...e.target.files];load(fs[0]);fs.slice(1).forEach(f=>{const nd=addBox();nd._load(f)})};
- d._load=load;
- ta.ondragover=e=>e.preventDefault();ta.ondrop=e=>{e.preventDefault();const fs=[...e.dataTransfer.files];load(fs[0]);fs.slice(1).forEach(f=>addBox()._load(f))};
- $('#boxes').appendChild(d);return d}
-addBox();
+/* ---------- data ---------- */
+let D={};
+async function load(){
+ const [H,I,R,P,C,T,V,S]=await Promise.all([api('/api/holdings'),api('/api/irr'),api('/api/risk'),api('/api/performance').catch(()=>({rows:[]})),
+   api('/api/check',{texts:[]}).catch(e=>({error:e.message,rows:[]})),api('/api/tax').catch(()=>null),api('/api/reinvest').catch(()=>null),api('/api/settings')]);
+ const irrBy=Object.fromEntries((I.rows||[]).map(r=>[r.id,r])),riskBy=Object.fromEntries((R.rows||[]).concat(R.sweep||[]).map(r=>[r.id,r])),
+   perfBy=Object.fromEntries((P.rows||[]).map(r=>[r.id,r])),pool=new Set(((I.pool||{}).held||[]).map(x=>x.id)),
+   poolVal=Object.fromEntries(((I.pool||{}).held||[]).map(x=>[x.id,x.value]));
+ const pays={};for(const r of (C.rows||[]))(pays[r.hid]=pays[r.hid]||[]).push(r);
+ const overIss=(R.issuers||[]).filter(x=>x.over).map(x=>x.name.toUpperCase());
+ const inv=(H.holdings||[]).filter(h=>h.status!=='closed').map(h=>{
+  const ir=irrBy[h.id],rk=riskBy[h.id],pf=perfBy[h.id],ps=pays[h.id]||[];
+  const value=poolVal[h.id]??pf?.value_now??h.value??ir?.outstanding??h.face??h.invested;
+  const rating=rk?.rating||cleanR(h.rating)||(h.rating||'');
+  const miss=ps.filter(p=>p.status==='missing'),diff=ps.filter(p=>p.status==='amount_differs');
+  const dl=days(h.maturity);
+  const repaid=dl!=null&&dl<0&&ps.some(p=>p.status==='received'&&p.due>=h.maturity);
+  const flags=[];
+  if(miss.length)flags.push(['r',miss.length+' payment'+(miss.length>1?'s':'')+' missing']);
+  if(diff.length)flags.push(['a','amount differs']);
+  if(dl!=null&&dl<0&&!repaid&&h.category==='invoice')flags.push(['r','repayment '+(-dl)+' d late']);
+  else if(dl!=null&&dl>=0&&dl<=30)flags.push(['b','matures in '+dl+' d']);
+  const iss=h.name.toUpperCase();if(overIss.some(o=>o.length>2&&iss.startsWith(o)))flags.push(['a','issuer over limit']);
+  const debt=['bond','ptc','invoice','taxfree'].includes(h.category);
+  const tone=debt?(rk?rTone(rk.rating):rTone(h.rating)):'n';
+  const worst=flags.some(f=>f[0]==='r')?'r':(flags.some(f=>f[0]==='a')||tone==='a')?'a':tone==='r'?'r':debt?'g':'n';
+  return {...h,repaid,value,rating,rk,ir,pf,pays:ps,flags,tone,edge:worst,inPool:pool.has(h.id),debt,yieldPct:rk?.yield??(h.coupon?h.coupon*100:null)}});
+ D={H,I,R,P,C,T,V,S,inv:inv.filter(i=>!i.repaid),repaid:inv.filter(i=>i.repaid)};
+ const nProb=(C.rows||[]).filter(r=>r.status==='missing'||r.status==='amount_differs').length;
+ const b=$('#payBadge');b.hidden=!nProb;b.textContent=nProb;
+}
 
-/* ---------- PDF statements: read in the browser with PDF.js (served from this app, nothing uploaded) ---------- */
+/* ---------- Home ---------- */
+function home(){
+ const p=D.I.pool||{},rp=D.R.pool||{},tg=D.R.target||{},el=$('#s-home');
+ const hr=new Date().getHours(),hello=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ const rt=rTone(rp.rating),lim=NOTCH.indexOf(tg.rating),cur=NOTCH.indexOf(rp.rating);
+ const riskCls=cur<0?'':cur<=lim?'g':cur<=lim+2?'a':'r';
+ const taxCls=rp.post_tax>=tg.post_tax?'g':rp.post_tax>=tg.post_tax-1.5?'a':'r';
+ const alerts=[];
+ for(const i of D.inv)for(const f of i.flags)if(f[0]!=='b')alerts.push({tone:f[0],t:i.name,m:f[1],id:i.id});
+ if(p.idle_now>200000)alerts.push({tone:'a',t:'Money waiting in the bank',m:lakh(p.idle_now)+' earning only 2%. See Risk & plan for where to put it.',go:'plan'});
+ alerts.sort((a,b)=>(a.tone==='r'?0:1)-(b.tone==='r'?0:1));
+ if(D.repaid.length)alerts.push({tone:'a',t:D.repaid.length+' matured deal'+(D.repaid.length>1?'s':'')+' repaid',m:'The money has arrived. Mark '+(D.repaid.length>1?'them':'it')+' as matured in the full view to keep the pool accurate.',url:'full.html#portfolio'});
+ const soon=D.inv.filter(i=>i.flags.some(f=>f[0]==='b')).sort((a,b)=>a.maturity.localeCompare(b.maturity));
+ const coming=(D.V&&D.V.coming)||[],comingT=(D.V&&D.V.coming_total)||coming.reduce((s,c)=>s+c.amount,0);
+ const outside=D.inv.filter(i=>!i.debt).reduce((s,i)=>s+(i.value||0),0);
+ const tf=D.inv.filter(i=>i.category==='taxfree').reduce((s,i)=>s+(i.value||0),0);
+ el.innerHTML=`<div class="top"><div><div class="sub">${hello}</div><h1>My returns</h1></div><button class="hbtn" onclick="refresh()">↻</button></div>
+ <div class="hero"><div class="lbl">₹50 L investment pool · since ${fd(p.start)}</div>
+  <div class="big">${lakh(p.value_now)}</div>
+  <div class="${p.gain>=0?'up':'down'}" style="font-weight:600">${p.gain>=0?'▲':'▼'} ${lakh(Math.abs(p.gain))} earned</div>
+  <div class="row"><div>Pool IRR<b>${pct(p.irr)}</b></div><div>Investments alone<b>${pct(p.invest_irr)}</b></div><div>Lost to idle cash<b>${lakh(p.idle_cost)}</b></div></div></div>
+ <div class="grid2">
+  <div class="stat ${riskCls}" onclick="go('plan')"><div class="lbl">Risk level</div><div class="v">${esc(rp.rating||'—')}</div><div class="s">your limit ${esc(tg.rating||'—')} · ${riskCls==='g'?'within limit':'above limit'}</div></div>
+  <div class="stat ${taxCls}" onclick="go('plan')"><div class="lbl">Return after tax</div><div class="v">${pct(rp.post_tax)}</div><div class="s">target ${pct(tg.post_tax,0)}</div></div>
+  <div class="stat ${p.idle_now>200000?'a':''}" onclick="go('plan')"><div class="lbl">Money waiting</div><div class="v">${lakh(p.idle_now)}</div><div class="s">in bank and sweep funds</div></div>
+  <div class="stat" onclick="go('pay')"><div class="lbl">Coming in 30 days</div><div class="v">${lakh(comingT)}</div><div class="s">${coming.length} payments due</div></div>
+ </div>
+ <h2 class="sec">Needs attention <small>${alerts.length||''}</small></h2>
+ <div class="list">${alerts.length?alerts.slice(0,8).map(a=>`<div class="item tap" onclick="${a.id?`detail('${a.id}')`:a.url?`location.href='${a.url}'`:`go('${a.go}')`}"><span class="edge e-${a.tone}"></span>
+   <div class="ic" style="background:var(--${a.tone==='r'?'redbg':'amberbg'})">${a.tone==='r'?'⚠️':'⚡'}</div>
+   <div class="main"><div class="t">${esc(a.t)}</div><div class="m" style="white-space:normal">${esc(a.m)}</div></div><span class="chev">›</span></div>`).join('')
+   :'<div class="item"><div class="ic" style="background:var(--greenbg)">✅</div><div class="main"><div class="t">All good</div><div class="m">Every expected payment has arrived.</div></div></div>'}</div>
+ ${soon.length?`<h2 class="sec">Maturing soon</h2><div class="list">${soon.slice(0,6).map(card).join('')}</div>`:''}
+ <h2 class="sec">Outside the pool</h2>
+ <div class="list"><div class="item tap" onclick="go('inv','other')"><div class="ic" style="background:#eef3fb">📈</div><div class="main"><div class="t">Shares, funds, REITs &amp; InvITs</div><div class="m">kept separate from the pool</div></div><div class="r"><b>${lakh(outside)}</b></div><span class="chev">›</span></div>
+ <div class="item tap" onclick="go('inv','taxfree')"><div class="ic" style="background:#eef3fb">🏛️</div><div class="main"><div class="t">Tax-free &amp; older bonds</div><div class="m">bought before 2021</div></div><div class="r"><b>${lakh(tf)}</b></div><span class="chev">›</span></div></div>
+ <div class="ft">Last bank check: ${D.C.checked_at?esc(D.C.checked_at):'not yet'} · statements to ${fd(D.C.to)}</div>`;
+}
+
+/* ---------- investment cards ---------- */
+function card(i){
+ const tags=[];if(i.debt&&i.rating)tags.push(`<span class="tag t-${i.tone}">${esc(cleanR(i.rating)||i.rating)}</span>`);
+ for(const f of i.flags)tags.push(`<span class="tag t-${f[0]}">${esc(f[1])}</span>`);
+ const sub=i.debt?`${esc(i.platform||'')}${i.maturity?' · till '+fd(i.maturity):''}`:`${esc(i.platform||'')}${i.pf&&i.pf.r1y!=null?' · 1 yr '+(i.pf.r1y>=0?'+':'')+i.pf.r1y.toFixed(1)+'%':''}`;
+ const right=i.debt?`<b>${lakh(i.value)}</b><span>${i.yieldPct!=null?pct(i.yieldPct,2):''}</span>`:`<b>${lakh(i.value)}</b><span class="${i.pf&&i.pf.since_base_pct<0?'neg':''}">${i.pf&&i.pf.r1m!=null?'1 m '+(i.pf.r1m>=0?'+':'')+i.pf.r1m.toFixed(1)+'%':''}</span>`;
+ return `<div class="item tap" onclick="detail('${i.id}')"><span class="edge e-${i.edge}"></span><div class="ic" style="background:#f0f2f6">${ICON[i.category]||'•'}</div>
+ <div class="main"><div class="t">${esc(i.name)}</div><div class="m">${sub}</div>${tags.length?`<div style="margin-top:4px">${tags.join('')}</div>`:''}</div>
+ <div class="r">${right}</div><span class="chev">›</span></div>`}
+
+let invView='pool',invQ='';
+function invest(){
+ const el=$('#s-inv');
+ el.innerHTML=`<div class="top"><div><h1>Investments</h1><div class="sub" id="invSub"></div></div></div>
+ <div class="seg">${[['pool','₹50 L pool'],['taxfree','Older bonds'],['other','Shares & funds'],['all','All']].map(([k,t])=>`<button class="${invView===k?'on':''}" onclick="invView='${k}';invest()">${t}</button>`).join('')}</div>
+ <input class="search" placeholder="Search" value="${esc(invQ)}" oninput="invQ=this.value;drawInv()">
+ <div id="invList"></div>`;drawInv()}
+function drawInv(){
+ const q=invQ.trim().toLowerCase();
+ let L=D.inv.filter(i=>invView==='all'?true:invView==='pool'?i.inPool:invView==='taxfree'?(i.debt&&!i.inPool):!i.debt);
+ if(q)L=L.filter(i=>(i.name+' '+i.platform+' '+(i.rating||'')).toLowerCase().includes(q));
+ const order=['invoice','bond','ptc','taxfree','stock','etf','mf','reit','invit'],g={};
+ for(const i of L)(g[i.category]=g[i.category]||[]).push(i);
+ const tot=L.reduce((s,i)=>s+(i.value||0),0);
+ $('#invSub').textContent=`${L.length} holdings · ${lakh(tot)}`;
+ if(invView==='pool'){const fu=(D.I.pool||{}).funds||[];if(fu.length&&!q)g._funds=fu}
+ let h='';
+ for(const c of order.concat(['_funds'])){const arr=g[c];if(!arr||!arr.length)continue;
+  if(c==='_funds'){const t=arr.reduce((s,f)=>s+(f.value||0),0);
+   h+=`<div class="grp"><b>Grip sweep / Infinite funds</b><span>${lakh(t)}</span></div><div class="list">${arr.map(f=>`<div class="item"><span class="edge e-g"></span><div class="ic" style="background:#f0f2f6">🪙</div><div class="main"><div class="t">${esc(f.name)}</div><div class="m">${esc(f.platform)} · as of ${fd(f.as_of)}</div></div><div class="r"><b>${lakh(f.value)}</b></div></div>`).join('')}</div>`;continue}
+  arr.sort((a,b)=>(b.edge==='r')-(a.edge==='r')||(b.edge==='a')-(a.edge==='a')||(b.value||0)-(a.value||0));
+  const t=arr.reduce((s,i)=>s+(i.value||0),0),wy=arr.filter(i=>i.yieldPct!=null);
+  const y=wy.length?wy.reduce((s,i)=>s+i.yieldPct*(i.value||0),0)/Math.max(1,wy.reduce((s,i)=>s+(i.value||0),0)):null;
+  h+=`<div class="grp"><b>${CAT[c]||c} · ${arr.length}</b><span>${lakh(t)}${y!=null&&['bond','ptc','invoice','taxfree'].includes(c)?' · '+pct(y,1):''}</span></div><div class="list">${arr.map(card).join('')}</div>`}
+ $('#invList').innerHTML=h||'<div class="empty">Nothing here.</div>'}
+
+function spark(v){if(!v||v.length<2)return '';const mn=Math.min(...v),mx=Math.max(...v),w=300,h=56;
+ const pts=v.map((x,k)=>`${(k/(v.length-1)*w).toFixed(1)},${(h-4-(x-mn)/(mx-mn||1)*(h-8)).toFixed(1)}`).join(' ');
+ const c=v[v.length-1]>=v[0]?'#1d8a4e':'#c8281d';return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="2.2" points="${pts}"/></svg>`}
+
+function detail(id){
+ const i=D.inv.find(x=>x.id===id);if(!i)return;
+ const kv=[];const add=(k,v)=>{if(v!=null&&v!=='')kv.push(`<dt>${k}</dt><dd>${v}</dd>`)};
+ if(i.debt){
+  add('Invested',inr(i.invested));add('Value now',inr(i.value));
+  add('Coupon',i.coupon?pct(i.coupon*100):null);if(i.expected_net)add('Expected back',inr(i.expected_net));
+  add('Bought',fdl(i.purchase_date));const dl=days(i.maturity);add('Matures',i.maturity?fdl(i.maturity)+(dl!=null?` <span class="muted">(${dl>=0?dl+' days':(-dl)+' days ago'})</span>`:''):null);
+  add('Payout',i.payout?(i.payout.freq==='bullet'?'at maturity':esc(i.payout.freq)+(i.payout.day?', on day '+i.payout.day:'')):null);
+  add('Platform',esc(i.platform));add('Demat',i.demat&&i.demat!=='—'?esc(i.demat):null);add(i.deal_id?'Deal ID':'ISIN',esc(i.deal_id||i.isin));
+ }else{
+  add('Value now',inr(i.value));if(i.pf){add('Price',i.pf.price!=null?'₹'+i.pf.price.toLocaleString('en-IN')+' <span class="muted">('+fd(i.pf.price_date)+')</span>':null);
+   add('1 month',i.pf.r1m!=null?pct(i.pf.r1m,1):null);add('3 months',i.pf.r3m!=null?pct(i.pf.r3m,1):null);add('1 year',i.pf.r1y!=null?pct(i.pf.r1y,1):null)}
+  add('Platform',esc(i.platform));add('Owner',esc(i.owner));add('Risk (platform)',esc(i.risk));
+ }
+ const rk=i.rk,ir=i.ir;
+ let risk='';if(i.debt){const t=rk?rTone(rk.rating):i.tone;
+  risk=`<h2 class="sec">Safety</h2><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="tag t-${t}" style="font-size:15px;padding:3px 10px">${esc(rk?rk.rating:(cleanR(i.rating)||i.rating||'Unrated'))}</span> <b>${TONEWORD[t]}</b></div></div>${rk?`<div class="muted" style="margin-top:4px">${esc(rk.why)}</div>`:''}
+  ${rk?`<dl class="kv" style="margin-top:10px"><dt>Chance of default a year</dt><dd>${pct(rk.pd,2)}</dd><dt>Return before tax</dt><dd>${pct(rk.yield)}</dd><dt>Return after tax</dt><dd>${pct(rk.post_tax)}</dd></dl>`:''}
+  ${i.rating&&rk&&cleanR(i.rating)!==rk.rating?`<div class="muted" style="margin-top:6px">Platform rating: ${esc(i.rating)}</div>`:''}</div>`}
+ let perf='';if(ir&&i.debt)perf=`<h2 class="sec">Returns so far</h2><div class="card"><dl class="kv"><dt>Received</dt><dd>${inr(ir.received)}</dd><dt>IRR achieved</dt><dd>${ir.irr!=null?pct(ir.irr):'<span class="muted">too early</span>'}</dd><dt>Expected IRR</dt><dd>${pct(ir.expected_irr)}</dd></dl>${ir.irr==null&&ir.basis?`<div class="muted" style="margin-top:6px">${esc(ir.basis)}</div>`:''}</div>`;
+ const ps=(i.pays||[]).slice().sort((a,b)=>b.due.localeCompare(a.due));
+ const ST={received:['g','Received'],missing:['r','Missing'],amount_differs:['a','Differs'],waiting:['n','Due soon'],not_checked:['n','Not checked'],none:['n','—']};
+ const pay=ps.length?`<h2 class="sec">Payments <small>${ps.filter(p=>p.status==='received').length} of ${ps.length} received</small></h2><div class="list">${ps.slice(0,24).map(p=>{const s=ST[p.status]||['n',p.status];
+  return `<div class="item"><span class="edge e-${s[0]==='n'?'n':s[0]}"></span><div class="main"><div class="t" style="font-weight:500">${fdl(p.due)}</div><div class="m">${p.got_date&&p.got_date!==p.due?'arrived '+fd(p.got_date)+' · ':''}expected ${inr(p.expected)}</div></div><div class="r"><b>${p.got!=null?inr(p.got):'—'}</b><span class="tag t-${s[0]}">${s[1]}</span></div></div>`}).join('')}</div>`:'';
+ dlg(`<div class="shead"><div><div class="muted">${CAT1[i.category]||''}${i.inPool?' · in the ₹50 L pool':''}</div><h2>${esc(i.name)}</h2></div><button class="x" onclick="dlgClose()">✕</button></div>
+ ${i.flags.length?`<div style="margin-bottom:8px">${i.flags.map(f=>`<span class="tag t-${f[0]}" style="font-size:14px;padding:3px 9px">${esc(f[1])}</span>`).join('')}</div>`:''}
+ ${i.pf&&i.pf.spark?`<div class="card">${spark(i.pf.spark)}<div class="muted">last 12 months</div></div>`:''}
+ <div class="card"><dl class="kv">${kv.join('')}</dl></div>${risk}${perf}${pay}
+ ${i.notes?`<div class="card muted">${esc(i.notes)}</div>`:''}
+ <button class="btn sec" onclick="location.href='full.html#portfolio'">Edit in full view</button>`)}
+
+/* ---------- Payments ---------- */
+let payView='problems';
+function payments(){
+ const C=D.C,el=$('#s-pay'),rows=C.rows||[];
+ const S=C.summary||{};let ok=0,miss=0,diff=0,n=0,exp=0,got=0;
+ for(const k in S){ok+=S[k].ok||0;miss+=S[k].missing||0;diff+=S[k].differs||0;n+=S[k].n||0}
+ const groups={problems:rows.filter(r=>r.status==='missing'||r.status==='amount_differs'),upcoming:(C.upcoming||[]).map(u=>({...u,status:'waiting'})),received:rows.filter(r=>r.status==='received')};
+ const L=groups[payView].slice().sort((a,b)=>payView==='upcoming'?a.due.localeCompare(b.due):b.due.localeCompare(a.due));
+ const ST={received:['g','Received'],missing:['r','Missing'],amount_differs:['a','Differs'],waiting:['b','Due']};
+ el.innerHTML=`<div class="top"><div><h1>Payments</h1><div class="sub">bank statements ${fd(C.from)} – ${fd(C.to)}</div></div><button class="hbtn" onclick="addStatement()">+ Statement</button></div>
+ <div class="grid2"><div class="stat g"><div class="lbl">Received</div><div class="v">${ok}</div><div class="s">of ${n} expected</div></div>
+  <div class="stat ${miss?'r':'g'}"><div class="lbl">Missing</div><div class="v">${miss}</div><div class="s">${diff?diff+' with a different amount':'none differ'}</div></div></div>
+ <div class="seg">${[['problems','Problems'],['upcoming','Coming'],['received','Received']].map(([k,t])=>`<button class="${payView===k?'on':''}" onclick="payView='${k}';payments()">${t} ${groups[k].length}</button>`).join('')}</div>
+ <div class="list">${L.length?L.slice(0,120).map(r=>{const s=ST[r.status]||['n',r.status];const h=r.hid&&D.inv.find(x=>x.id===r.hid);
+  return `<div class="item ${h?'tap':''}" ${h?`onclick="detail('${r.hid}')"`:''}><span class="edge e-${s[0]==='b'?'n':s[0]}"></span><div class="main"><div class="t">${esc(r.name)}</div><div class="m">${payView==='upcoming'?'due ':''}${fdl(r.due)}${r.status==='amount_differs'?' · expected '+inr(r.expected):''}${r.status==='missing'&&r.basis?' · '+esc(r.basis):''}</div></div>
+  <div class="r"><b>${inr(r.got??r.expected)}</b><span class="tag t-${s[0]}">${s[1]}</span></div></div>`}).join(''):`<div class="empty">${payView==='problems'?'✅ No problems. Every expected payment arrived.':'Nothing here.'}</div>`}</div>
+ <h2 class="sec">Statements in the app</h2>
+ <div class="list">${(C.on_file||[]).map(s=>`<div class="item"><div class="ic" style="background:#f0f2f6">🏦</div><div class="main"><div class="t">${esc(s.bank)}</div><div class="m">${fd(s.from)} – ${fd(s.to)} · ${s.n} entries</div></div></div>`).join('')||'<div class="empty">No statements yet.</div>'}</div>
+ <button class="btn" onclick="addStatement()">Add a bank statement (PDF)</button>
+ <div class="ft">Add your latest statement each month. Earlier ones stay in the app, so only the new months are needed.</div>`}
+
 let PDFJS=null;
 async function pdfToText(data){
- if(!PDFJS){PDFJS=await import('vendor/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.mjs'}
+ if(!PDFJS){PDFJS=await import('./vendor/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs'}
  let doc,password;
  for(;;){try{doc=await PDFJS.getDocument({data:data.slice(),password}).promise;break}
   catch(e){if(e.name!=='PasswordException')throw new Error('Could not read this PDF: '+e.message);
-   password=prompt(e.code===2?'Wrong password. Try again:':'This PDF has a password (SBI statements usually use the one you chose when downloading). Enter it:');
-   if(password==null)throw new Error('PDF not opened')}}
+   password=prompt(e.code===2?'Wrong password. Try again:':'This PDF has a password. Enter it:');if(password==null)throw new Error('PDF not opened')}}
  const out=[];
  for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();const rows=[];
   for(const it of tc.items){if(!it.str||!it.str.trim())continue;const x=it.transform[4],y=it.transform[5];
@@ -324,314 +326,75 @@ async function pdfToText(data){
   for(const r of rows){r.items.sort((a,b)=>a.x-b.x);let line='',end=null;
    for(const it of r.items){if(end!==null)line+=(it.x-end>8?'   ':(it.x-end>1?' ':''));line+=it.s;end=it.x+it.w}out.push(line)}}
  return out.join('\n')}
+function pick(accept,multiple){return new Promise(ok=>{let i=document.getElementById('pk');if(i)i.remove();i=document.createElement('input');i.type='file';i.id='pk';if(multiple)i.multiple=true;
+ i.style.cssText='position:fixed;left:-1000px;opacity:0';document.body.appendChild(i);let d=false;const g=()=>{if(d)return;d=true;ok([...(i.files||[])])};i.addEventListener('change',g);i.addEventListener('input',g);i.click()})}
+async function addStatement(){
+ const fs=await pick('.pdf,.csv,.txt',true);if(!fs.length)return;
+ dlg(`<div class="shead"><h2>Reading statement…</h2></div><div class="loading">Reading ${fs.length} file${fs.length>1?'s':''} and checking every payment. This takes a few seconds.</div>`);
+ try{const texts=[];for(const f of fs){const b=new Uint8Array(await f.arrayBuffer());texts.push(/\.pdf$/i.test(f.name)||(b[0]===0x25&&b[1]===0x50)?await pdfToText(b):new TextDecoder().decode(b))}
+  const r=await api('/api/check',{texts});if(r.error)throw new Error(r.error);
+  await load();render();payView='problems';go('pay');
+  dlg(`<div class="shead"><h2>✓ Statement added</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${(r.notes||[]).map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</div><button class="btn" onclick="dlgClose()">See payments</button>`);
+ }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
 
-/* ---------- check ---------- */
-let R=null, fStatus='problems', fCat='', sortK='due', sortDir=1, openRow=null, H=null;
-let ON_FILE=[];
-async function drawOnFile(list){ON_FILE=list||await api('/api/statements');const el=$('#onFile');
- if(!ON_FILE.length){el.innerHTML='';return}
- el.innerHTML=`<b>Statements already in the app</b> (they are always included, so you can add files one at a time):<ul style="margin:4px 0 0 18px;padding:0">`+
-  ON_FILE.map(x=>`<li>${x.bank}: ${fmtD(x.from)} – ${fmtD(x.to)} (${x.n} entries) <a href="#" onclick="rmStmt('${x.id}');return false">remove</a></li>`).join('')+
-  `</ul><a href="#" onclick="rmStmt('');return false">Remove all and start fresh</a>`}
-async function rmStmt(id){if(!id&&!confirm('Remove all statements kept in the app?'))return;await drawOnFile(await api('/api/statements/remove',id?{id}:{}))}
-drawOnFile().catch(()=>{});
-async function runCheck(){const texts=$$('#boxes textarea').map(t=>t.value).filter(Boolean);if(!texts.length&&!ON_FILE.length){toast('Paste a statement first');return}
- const b=$('#goBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> Checking…';
- try{R=await api('/api/check',{texts});if(R.error){toast(R.error);return}if(R.on_file)drawOnFile(R.on_file);showResult(false)}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Check returns'}}
-function newCheck(){$('#result').classList.add('hidden');$('#pasteCard').classList.remove('hidden');$$('#boxes textarea').forEach(t=>t.value='');window.scrollTo(0,0)}
-function showResult(saved){
- $('#pasteCard').classList.add('hidden');$('#result').classList.remove('hidden');
- $('#saveBtn').disabled=!!saved;$('#saveBtn').textContent=saved?'Saved':'Save this check';
- const c={received:0,amount_differs:0,missing:0,waiting:0,not_checked:0};R.rows.forEach(r=>c[r.status]++);
- const md=R.distributions.filter(d=>d.status==='missing').length;
- const v=$('#verdict');
- if(c.missing){v.className='verdict bad';v.textContent=`${c.missing} expected payment${c.missing>1?'s':''} not found in the statements`+(c.amount_differs?`, and ${c.amount_differs} with a different amount`:'')+'.'}
- else if(c.amount_differs||md){v.className='verdict warn';v.textContent=`No bond or invoice payment is missing. Please look at ${c.amount_differs?c.amount_differs+' amount difference'+(c.amount_differs>1?'s':''):''}${c.amount_differs&&md?' and ':''}${md?md+' REIT/InvIT with no distribution seen':''}.`}
- else{v.className='verdict ok';v.textContent=`All ${c.received} expected payments were received ✓`}
- if(c.not_checked)v.textContent+=` (${c.not_checked} not checked: they pay into a bank whose statement for that date isn't loaded)`;
- $('#periodTitle').textContent=(R.statements&&R.statements.length>1?R.statements.map(x=>`${x.bank} ${fmtD(x.from)} – ${fmtD(x.to)}`).join(' + '):`Statement ${fmtD(R.from)} – ${fmtD(R.to)}`)+` · ${R.n_credits} credits checked`;
- $('#notes').textContent=R.notes.join(' ')+(R.checked_at?` Checked ${R.checked_at}.`:'');
- fStatus=c.missing||c.amount_differs?'problems':'all';fCat='';
- drawTiles();drawChips();drawRows();drawSide();window.scrollTo(0,0)}
-function drawTiles(){const order=['bond','ptc','invoice','taxfree'];
- $('#tiles').innerHTML=order.filter(k=>R.summary[k]).map(k=>{const s=R.summary[k];const w=x=>100*x/s.n;
-  return `<div class="tile ${fCat===k?'sel':''}" onclick="fCat=fCat==='${k}'?'':'${k}';drawTiles();drawRows()"><b>${CAT[k]}</b>
-  <div class="big">${s.ok+s.differs} of ${s.n} received</div>
-  <div class="muted">₹${inr(s.received)} received · ₹${inr(s.expected)} expected</div>
-  <div class="muted">${s.missing?`<span class="neg">${s.missing} missing</span> · `:''}${s.differs?`${s.differs} amount differs · `:''}${s.waiting?`${s.waiting} not due yet · `:''}${s.not_checked?`${s.not_checked} not checked`:''}</div>
-  <div class="bar"><i style="width:${w(s.ok)}%;background:var(--ok)"></i><i style="width:${w(s.differs)}%;background:#e0a100"></i><i style="width:${w(s.missing)}%;background:var(--bad)"></i><i style="width:${w(s.waiting)}%;background:#b8bec8"></i></div></div>`}).join('')}
-function drawChips(){const c={all:R.rows.length,problems:0,received:0,amount_differs:0,missing:0,waiting:0,not_checked:0};R.rows.forEach(r=>{c[r.status]++;if(r.status==='missing'||r.status==='amount_differs')c.problems++});
- const L={problems:'Needs a look',all:'All',missing:'Missing',amount_differs:'Amount differs',waiting:'Not due yet',not_checked:'No statement for that bank',received:'Received'};
- $('#statusChips').innerHTML=Object.keys(L).map(k=>`<span class="chip ${fStatus===k?'on':''}" onclick="fStatus='${k}';drawChips();drawRows()">${L[k]} (${c[k]})</span>`).join('')}
-$$('#rt th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:1;sortK=k;drawRows()});
-function filtered(){const q=$('#q').value.toLowerCase();return R.rows.filter(r=>(fStatus==='all'||(fStatus==='problems'?['missing','amount_differs'].includes(r.status):r.status===fStatus))&&(!fCat||r.category===fCat)&&(!q||r.name.toLowerCase().includes(q)))
- .sort((a,b)=>{const x=a[sortK]??'',y=b[sortK]??'';return (x>y?1:x<y?-1:0)*sortDir})}
-function drawRows(){const rows=filtered();const tb=$('#rt tbody');
- if(!rows.length){tb.innerHTML=`<tr><td colspan="8" class="muted">Nothing here${fStatus==='problems'?' — no missing payments and no amount differences 🎉':''}.</td></tr>`;return}
- tb.innerHTML=rows.map((r,i)=>{const k=r.hid+r.due;const diff=r.got!=null&&r.expected?r.got-r.expected:null;
- return `<tr class="click" onclick="openRow=openRow==='${k}'?null:'${k}';drawRows()"><td><span class="pill p-${r.status}">${ST[r.status]}</span></td><td>${fmtD(r.due)}</td><td>${esc(r.name)}</td><td>${esc(r.platform)}</td><td class="num">${inr(r.expected)}</td><td>${fmtD(r.got_date)}</td><td class="num">${inr(r.got)}${diff!=null&&Math.abs(diff)>=1?` <span class="muted">(${diff>0?'+':''}${inr(diff)})</span>`:''}</td><td>${esc(r.bank||'')}</td></tr>`+
- (openRow===k?`<tr class="detail"><td colspan="8">${r.note?`<b>${esc(r.note)}</b><br>`:''}<b>How the expected amount was worked out:</b> ${esc(r.basis)}${r.principal?` · includes ₹${inr(r.principal)} principal`:''}<br>
- ${r.narration?`<b>Bank description:</b> ${esc(r.narration)}`:`<b>Looked for:</b> a credit naming this holding between ${fmtD(addDays(r.due,-12))} and ${fmtD(r.grace_end)}. ${r.status==='missing'?'Check the platform site, or whether it was paid into another bank account.':'The grace period has not ended yet.'}`}
- </td></tr>`:'')}).join('')}
-function addDays(s,n){const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function drawSide(){
- $('#distT').innerHTML='<tr><th>Holding</th><th>Type</th><th>Status</th><th class="num">Received ₹</th><th>Dates</th></tr>'+
-  R.distributions.sort((a,b)=>({missing:0,received:1,waiting:2,none:3}[a.status]-{missing:0,received:1,waiting:2,none:3}[b.status])).map(d=>`<tr><td>${esc(d.name)}</td><td>${CAT[d.category]}</td><td><span class="pill p-${d.status}">${d.status==='missing'?'None in 3 months':ST[d.status]}</span></td><td class="num">${inr(d.total)}</td><td class="muted">${d.credits.map(c=>fmtD(c.date)+' ₹'+inr(c.amount)).join(', ')}</td></tr>`).join('');
- $('#buyT').innerHTML=R.purchases.length?'<tr><th>Date</th><th class="num">Amount ₹</th><th>Description</th><th>Site</th><th></th></tr>'+R.purchases.map((p,i)=>`<tr><td>${fmtD(p.date)}</td><td class="num">${inr2(p.amount)}</td><td class="muted">${esc(p.narration)}</td><td>${esc(p.platform_hint)}</td><td><button class="btn small" onclick='openForm(null,${JSON.stringify({platform:p.platform_hint,purchase_date:p.date,invested:p.amount,face:p.amount,category:p.platform_hint==="altGraaf"?"invoice":"bond"})})'>Add to portfolio</button></td></tr>`).join(''):'<tr><td class="muted">No payments to investment sites found in this period.</td></tr>';
- $('#unkT').innerHTML=R.unknown.length?'<tr><th>Date</th><th class="num">Amount ₹</th><th>Description</th><th></th></tr>'+R.unknown.map((u,i)=>`<tr id="unk${i}"><td>${fmtD(u.date)}</td><td class="num">${inr2(u.amount)}</td><td class="muted">${esc(u.narration)}</td><td style="white-space:nowrap"><button class="btn small" onclick="teach(${i})">This is from…</button> <button class="btn sec small" onclick="ignore(${i})">Not an investment</button></td></tr>`).join(''):'<tr><td class="muted">Every credit was placed.</td></tr>';
- $('#extraT').innerHTML=R.extra.length?'<tr><th>Date</th><th>Holding</th><th class="num">Amount ₹</th><th>Description</th></tr>'+R.extra.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${esc(x.name)}</td><td class="num">${inr2(x.amount)}</td><td class="muted">${esc(x.narration)}</td></tr>`).join(''):'<tr><td class="muted">None.</td></tr>';
- $('#upT').innerHTML='<tr><th>Due</th><th>Holding</th><th>Type</th><th class="num">Expected ₹</th></tr>'+R.upcoming.map(u=>`<tr><td>${fmtD(u.due)}</td><td>${esc(u.name)}</td><td>${CAT[u.category]}</td><td class="num">${inr(u.expected)}</td></tr>`).join('');
-}
-function suggestWord(n){const parts=n.toUpperCase().split(/[*\/]/).map(s=>s.replace(/[^A-Z ]/g,' ').replace(/\b(DEP|TFR|NEFT|IMPS|RTGS|BY|TRANSFER|CR|UTR|NO|AT|OF|LTD|LIMITED|PVT|INB)\b/g,' ').replace(/\s+/g,' ').trim()).filter(s=>s.length>3);
- parts.sort((a,b)=>b.length-a.length);return (parts[0]||'').split(' ').slice(0,3).join(' ')}
-async function ensureH(){if(!H)H=await api('/api/holdings');return H}
-async function teach(i){const u=R.unknown[i];await ensureH();
- const opts=H.holdings.filter(h=>h.status!=='closed').sort((a,b)=>a.name.localeCompare(b.name)).map(h=>`<option value="${h.id}">${esc(h.name)} — ${CAT[h.category]||h.category}</option>`).join('');
- dlg(`<h2>Which holding paid this?</h2><p class="muted">${fmtD(u.date)} · ₹${inr2(u.amount)}<br>${esc(u.narration)}</p>
- <div class="form"><label>Holding<select id="tH">${opts}</select></label><label>Word the bank uses for it (saved for next time)<input id="tW" value="${esc(suggestWord(u.narration))}"></label></div>
- <div class="row" style="margin-top:14px"><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" id="tGo">Save and re-check</button></div>`);
- $('#tGo').onclick=async()=>{const w=$('#tW').value.trim();if(!w)return;await api('/api/keyword',{id:$('#tH').value,word:w});H=null;dlgClose();toast('Saved. Re-checking…');await runCheck()}}
-async function ignore(i){const u=R.unknown[i];const w=prompt('Hide credits whose description contains:',suggestWord(u.narration));if(!w)return;await api('/api/ignore',{pattern:w});toast('Hidden from future checks');R.unknown.splice(i,1);drawSide()}
-async function saveRun(){try{const r=await api('/api/save_run',{});toast(`Saved. ${r.history_added} credits added to the history.`);$('#saveBtn').disabled=true;$('#saveBtn').textContent='Saved'}catch(e){toast(e.message)}}
-function downloadCsv(){const h=['Status','Due','Holding','Type','Platform','Expected','Received on','Received','Bank description'];
- const L=[h,...R.rows.map(r=>[ST[r.status],r.due,r.name,CAT[r.category],r.platform,r.expected,r.got_date||'',r.got??'',r.narration||''])];
- R.distributions.forEach(d=>L.push([d.status,'',d.name,CAT[d.category],'','',d.credits.map(c=>c.date).join(' '),d.total,'']));
- const csv=L.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`Returns_Check_${R.from}_to_${R.to}.csv`;a.click()}
+/* ---------- Risk & plan ---------- */
+function plan(){
+ const R=D.R,rp=R.pool||{},tg=R.target||{},pl=R.plan||{},el=$('#s-plan');
+ const ladder=['AAA','AA','A+','A','A-','BBB+','BBB','BBB-','BB'];
+ const near=r=>{const i=NOTCH.indexOf(r);let best=0,bd=99;ladder.forEach((l,k)=>{const d=Math.abs(NOTCH.indexOf(l)-i);if(d<bd){bd=d;best=k}});return best};
+ const pi=near(rp.rating),li=near(tg.rating);
+ const col=l=>{const t=rTone(l);return t==='g'?'background:var(--greenbg);color:var(--green)':t==='a'?'background:var(--amberbg);color:var(--amber)':'background:var(--redbg);color:var(--red)'};
+ const opp=((D.V&&D.V.opportunities&&D.V.opportunities.items)||[]).slice().sort((a,b)=>{const ia=NOTCH.indexOf(cleanR(a.rating)),ib=NOTCH.indexOf(cleanR(b.rating));return (ia<0?20:ia)-(ib<0?20:ib)||(b.yield||0)-(a.yield||0)}).slice(0,10);
+ const fr=R.frontier||[];
+ el.innerHTML=`<div class="top"><div><h1>Risk &amp; plan</h1><div class="sub">for the ₹50 L pool</div></div></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Pool risk level</b><span class="tag t-${rTone(rp.rating)}" style="font-size:16px;padding:3px 10px">${esc(rp.rating)}</span></div>
+  <div class="ladder">${ladder.map((l,k)=>`<div class="${k===pi?'pool':''} ${k===li?'lim':''}" style="${col(l)}">${l}</div>`).join('')}</div>
+  <div class="muted">Black box: your pool now. Blue line: your limit (${esc(tg.rating)}). Chance of a default in a year ${pct(rp.pd,2)}; expected loss ${inr(rp.expected_loss)} a year.</div></div>
+ <div class="card"><div style="display:flex;justify-content:space-between"><b>Return after tax</b><b class="${rp.post_tax>=tg.post_tax?'pos':''}" style="color:${rp.post_tax>=tg.post_tax?'var(--green)':'var(--amber)'}">${pct(rp.post_tax)}</b></div>
+  <div class="meter"><i style="width:${Math.min(100,rp.post_tax/12*100)}%;background:${rp.post_tax>=tg.post_tax?'var(--green)':'#e39a14'}"></i><span class="mk" style="left:${tg.post_tax/12*100}%"></span></div>
+  <div class="scale"><span>0%</span><span>target ${pct(tg.post_tax,0)}</span><span>12%</span></div>
+  <div class="muted" style="margin-top:6px">${pct(rp.yield)} before tax. Reaching ${pct(tg.post_tax,0)} after tax needs ${pct(tg.pre_tax_needed)} before tax. The money waiting in the bank pulls this down.</div></div>
+ <h2 class="sec">Where to put the next ${lakh(pl.available)}</h2>
+ <div class="list">${(pl.items||[]).map(x=>`<div class="item"><span class="edge e-${rTone(x.rating)}"></span><div class="main"><div class="t" style="white-space:normal">${esc(x.bucket)}</div><div class="m" style="white-space:normal">${esc(x.why)}</div><div style="margin-top:4px"><span class="tag t-${rTone(x.rating)}">${esc(x.rating)}</span><span class="tag t-n">${pct(x.yield*100)} before tax</span></div></div><div class="r"><b>${lakh(x.amount)}</b></div></div>`).join('')||'<div class="empty">Nothing waiting to invest.</div>'}</div>
+ <div class="muted" style="margin:-4px 4px 8px">${lakh(pl.idle)} waiting now + ${lakh(pl.coming)} coming in 30 days. Risk after this plan: ${esc(pl.rating_after||'—')}. altGraaf deals: ${lakh(pl.altgraaf_now)} of your ${lakh(pl.altgraaf_target)} target.</div>
+ <h2 class="sec">Return after tax at each risk level</h2>
+ <div class="list">${fr.map(f=>`<div class="item" style="${f.level===tg.rating?'background:#eef5ff':''}"><span class="tag t-${rTone(f.level)}" style="min-width:44px;text-align:center">${esc(f.level)}</span><div class="main"><div class="m" style="white-space:normal">${Object.entries(f.mix||{}).map(([k,v])=>v+'% '+esc(k.split('(')[0].trim())).join(' + ')}</div></div><div class="r"><b>${pct(f.post_tax)}</b></div></div>`).join('')}</div>
+ <h2 class="sec">Biggest issuers <small>limit ${lakh(R.settings.issuer_cap)} each</small></h2>
+ <div class="list">${(R.issuers||[]).slice(0,10).map(x=>`<div class="item"><span class="edge e-${x.over?'a':'g'}"></span><div class="main"><div class="t">${esc(x.name)}</div><div class="meter" style="margin:6px 0 0;height:6px"><i style="width:${Math.min(100,x.pct*4)}%;background:${x.over?'#e39a14':'var(--green)'}"></i></div></div><div class="r"><b>${lakh(x.value)}</b><span>${pct(x.pct,1)}${x.over?' · over':''}</span></div></div>`).join('')}</div>
+ <h2 class="sec">Opportunities, safest first <small>${D.V&&D.V.opportunities?'read '+esc(D.V.opportunities.read_at||''):''}</small></h2>
+ <div class="list">${opp.map(o=>`<div class="item ${o.url?'tap':''}" ${o.url?`onclick="window.open('${esc(o.url)}','_blank')"`:''}><span class="edge e-${rTone(o.rating)}"></span><div class="main"><div class="t">${esc(o.name)}</div><div class="m">${esc(o.platform)}${o.tenure_months?' · '+o.tenure_months+' months':''}${o.min_invest?' · min '+lakh(o.min_invest):''}</div><div style="margin-top:4px"><span class="tag t-${rTone(o.rating)}">${esc(cleanR(o.rating)||o.rating||'Unrated')}</span></div></div><div class="r"><b>${o.yield!=null?pct(o.yield,2):'—'}</b></div></div>`).join('')||'<div class="empty">No opportunities read yet.</div>'}</div>
+ <div class="ft">Opportunities are refreshed when Claude reads the sites on the Mac. Just looking: this app never invests.</div>`}
 
-/* ---------- dialog ---------- */
-function dlg(html){$('#dlgIn').innerHTML=html;if(!$('#dlg').open)$('#dlg').showModal()}
-function dlgClose(){$('#dlg').close()}
+/* ---------- More ---------- */
+function more(){
+ const T=D.T,el=$('#s-more'),s=T?T.summary:{};
+ el.innerHTML=`<div class="top"><div><h1>More</h1></div></div>
+ ${T?`<h2 class="sec">Tax · FY ${esc(T.fy)} <small>so far</small></h2>
+ <div class="grid2"><div class="stat"><div class="lbl">Taxable at your slab</div><div class="v">${lakh(s.slab_income)}</div><div class="s">interest, taxable dividends</div></div>
+ <div class="stat g"><div class="lbl">Tax-free</div><div class="v">${lakh(s.exempt)}</div><div class="s">tax-free bonds, REIT dividends</div></div>
+ <div class="stat"><div class="lbl">TDS already cut</div><div class="v">${lakh(s.tds)}</div><div class="s">claim in your return</div></div>
+ <div class="stat"><div class="lbl">Estimated tax</div><div class="v">${lakh((s.slab_income||0)*((D.R.settings||{}).tax_rate||0.2)+(s.ltcg||0)*0.125)}</div><div class="s">at ${(((D.R.settings||{}).tax_rate||.2)*100).toFixed(1)}%, before TDS credit</div></div></div>
+ <div class="list"><div class="item tap" onclick="location.href='full.html#tax'"><div class="ic" style="background:#f0f2f6">🧮</div><div class="main"><div class="t">Full tax report</div><div class="m">line by line, REIT splits, capital gains</div></div><span class="chev">›</span></div></div>`:''}
+ <h2 class="sec">Your data</h2>
+ <div class="list">
+  <div class="item tap" onclick="phoneImport()"><div class="ic" style="background:#e4effc">⬇️</div><div class="main"><div class="t">Bring in data from the Mac</div><div class="m">the file from "Copy data to iPhone"</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="phoneExport()"><div class="ic" style="background:#e4effc">⬆️</div><div class="main"><div class="t">Save a copy of the data</div><div class="m">backup, or to take it back to the Mac</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="addStatement()"><div class="ic" style="background:#e4effc">🏦</div><div class="main"><div class="t">Add a bank statement</div><div class="m">PDF from SBI or ICICI</div></div><span class="chev">›</span></div></div>
+ <h2 class="sec">All reports</h2>
+ <div class="list">${[['check','Check my returns (full table)'],['portfolio','My portfolio: edit holdings'],['perf','How investments are doing'],['irr','IRR details'],['cash','Risk & reinvest (all tables)'],['tax','Tax'],['runs','Past checks']].map(([k,t])=>`<div class="item tap" onclick="location.href='full.html#${k}'"><div class="main"><div class="t" style="font-weight:500">${t}</div></div><span class="chev">›</span></div>`).join('')}</div>
+ <div class="ft">Your data is kept only on this iPhone. Nothing is sent anywhere.<br>This app only reads and reports: it never buys, sells or invests.</div>`}
 
-/* ---------- portfolio ---------- */
-let pCat='';
-async function loadPortfolio(){H=await api('/api/holdings');drawPortfolio();
- await drawSnaps();
- const ch=await api('/api/changes');$('#chg').innerHTML=ch.length?ch.slice().reverse().map(c=>{return `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`}).join(''):'<tr><td class="muted">No changes yet.</td></tr>'}
-async function drawSnaps(){const S=await api('/api/snapshots');const s=S.sites;
- const ok=b=>b==null?'<span class="pill p-waiting">later</span>':`<span class="pill ${b?'p-received':'p-amount_differs'}">${b?'✓ bank':'check'}</span>`;
- let html=S.statement?`<p class="muted">Cross-checked with the bank statement ${fmtD(S.statement.from)} – ${fmtD(S.statement.to)}.</p>`:`<p class="muted">Run and save a check on tab ① to cross-check these with the bank statement.</p>`;
- html+=s.length?s.map((p,pi)=>`<h3 style="margin-top:14px">${esc(p.platform)} <span class="tag">read ${fmtD(p.taken)}</span></h3>`+
-  (p.new.length?`<table><tr><th>New on the site</th><th class="num">Invested ₹</th><th>Bought</th><th>Bank statement</th><th></th></tr>${p.new.map((n,ni)=>`<tr><td>${esc(n.name)}</td><td class="num">${inr(n.invested??n.value)}</td><td>${fmtD(n.purchase_date)}</td><td>${ok(n.bank_ok)} <span class="muted">${esc(n.bank_check)}</span></td><td><button class="btn small" onclick="addSnap(${pi},${ni})">Add</button></td></tr>`).join('')}</table>`:'<p class="muted">No new holdings.</p>')+
-  (p.changed.length?`<table style="margin-top:8px"><tr><th>Changed amount</th><th class="num">Portfolio ₹</th><th class="num">Site ₹</th><th><button class="btn sec small" onclick="applyAll(${pi})">Update all</button></th></tr>${p.changed.map((c,ci)=>`<tr><td>${esc(c.name)} <span class="muted">${c.label}</span></td><td class="num">${inr(c.portfolio)}</td><td class="num">${inr(c.site)}</td><td><button class="btn sec small" onclick="applyChange(${pi},${ci})">Update</button></td></tr>`).join('')}</table>`:'')+
-  (p.not_seen.length?`<table style="margin-top:8px"><tr><th>No longer on the site</th><th>Maturity</th><th>Bank statement</th><th></th></tr>${p.not_seen.map(x=>`<tr><td>${esc(x.name)}</td><td>${fmtD(x.maturity)}</td><td>${ok(x.bank_ok)} <span class="muted">${esc(x.bank_check)}</span></td><td style="white-space:nowrap">${x.bank_ok?`<button class="btn small" onclick="closeNow('${x.id}','${x.back_date}')">Mark matured</button> `:''}<button class="btn sec small" onclick="editH('${x.id}')">Open</button></td></tr>`).join('')}</table>`:'')).join(''):'<p class="muted">No site lists yet.</p>';
- if(S.unexplained_payments.length)html+=`<h3 style="margin-top:14px">Money sent to a site with no new holding found</h3><table>${S.unexplained_payments.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="num">₹${inr2(x.amount)}</td><td>${esc(x.platform_hint)}</td><td class="muted">${esc(x.narration)}</td></tr>`).join('')}</table>`;
- $('#snaps').innerHTML=html;window._S=S}
-function addSnap(pi,ni){const n=window._S.sites[pi].new[ni];openForm(null,{...n,payout:n.payout_freq?{freq:n.payout_freq,day:n.payout_day}:undefined})}
-async function applyChange(pi,ci,quiet){const c=window._S.sites[pi].changed[ci];const o={id:c.id,[c.field]:c.site};if(c.field==='value')o.value_date=c.value_date;await api('/api/holding',o);if(!quiet){toast('Updated');loadPortfolio()}}
-async function applyAll(pi){const L=window._S.sites[pi].changed;for(let i=0;i<L.length;i++)await applyChange(pi,i,true);toast(`${L.length} holdings updated`);loadPortfolio()}
-function drawPortfolio(){const st=$('#pfStatus').value,q=$('#pq').value.toLowerCase();
- const all=H.holdings.filter(h=>(st==='all'||(st==='closed'?h.status==='closed':h.status!=='closed')));
- const cats=Object.keys(CAT).filter(k=>all.some(h=>h.category===k));
- $('#catChips').innerHTML=`<span class="chip ${!pCat?'on':''}" onclick="pCat='';drawPortfolio()">All (${all.length})</span>`+cats.map(k=>`<span class="chip ${pCat===k?'on':''}" onclick="pCat='${k}';drawPortfolio()">${CAT[k]} (${all.filter(h=>h.category===k).length})</span>`).join('');
- const rows=all.filter(h=>(!pCat||h.category===pCat)&&(!q||(h.name+h.platform).toLowerCase().includes(q)));
- const fixed=['bond','ptc','invoice','taxfree'];
- $('#pt').innerHTML='<tr><th>Holding</th><th>Type</th><th>Platform</th><th>Owner</th><th class="num">Amount ₹</th><th>Rate</th><th>Pays</th><th>Bought</th><th>Matures</th></tr>'+rows.map(h=>{const p=h.payout||{};
-  const pays=p.freq==='monthly'?`Monthly (${p.day>=31?'month-end':p.day})`:p.freq==='quarterly'?`Quarterly (${p.day})`:p.freq==='annual'?`Yearly`:p.freq==='bullet'?'At maturity':p.freq==='quarterly-distribution'?'Quarterly':'–';
-  const amt=fixed.includes(h.category)?(h.face||h.invested):h.value;
-  return `<tr class="click" onclick="editH('${h.id}')"><td>${esc(h.name)}${h.notes?` <span class="tag" title="${esc(h.notes)}">note</span>`:''}${h.added_on?` <span class="tag">added ${fmtD(h.added_on)}</span>`:''}</td><td>${CAT[h.category]||h.category}</td><td>${esc(h.platform||'')}</td><td>${esc(h.owner||'')}</td><td class="num">${inr(amt)}</td><td>${h.coupon?(h.coupon*100).toFixed(2)+'%':''}</td><td>${pays}</td><td>${fmtD(h.purchase_date)}</td><td>${fmtD(h.maturity)}</td></tr>`}).join('')}
-function editH(id){openForm(H.holdings.find(h=>h.id===id))}
-async function openForm(h,pre){await ensureH();const x=h||{category:'bond',platform:'',owner:'You',payout:{freq:'monthly',day:''},...(pre||{})};const p=x.payout||{};
- if(pre&&pre.payout_freq){p.freq=pre.payout_freq;p.day=pre.payout_day}
- const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}" ${k==v?'selected':''}>${l}</option>`).join('');
- const isEq=['stock','etf','mf','reit','invit'].includes(x.category);
- dlg(`<h2>${h?'Edit '+esc(x.name):'Add an investment'}</h2>
- <div class="form">
-  <label>Name<input id="fName" value="${esc(x.name||'')}" placeholder="e.g. Keertana Finserv 11.5%"></label>
-  <label>Type<select id="fCat">${opt(Object.entries(CAT),x.category)}</select></label>
-  <label>Platform<input id="fPlat" list="plats" value="${esc(x.platform||'')}"><datalist id="plats"><option>Zerodha<option>Grip<option>Wint Wealth<option>altGraaf<option>Digifinn<option>Stable Money<option>360 ONE</datalist></label>
-  <label>Owner<select id="fOwn">${opt([['You','You'],['Lalitha','Lalitha']],x.owner)}</select></label>
-  <label>ISIN / deal ID<input id="fIsin" value="${esc(x.isin||x.deal_id||'')}"></label>
-  <label>Bought on<input id="fBuy" type="date" value="${x.purchase_date||''}"></label>
-  <label>Amount invested ₹<input id="fInv" type="number" step="0.01" value="${x.invested??''}"></label>
-  <label class="fi">Face value / principal outstanding ₹<input id="fFace" type="number" step="0.01" value="${x.face??''}"></label>
-  <label class="fi">Coupon or deal rate % a year<input id="fCpn" type="number" step="0.01" value="${x.coupon?(x.coupon*100).toFixed(2):''}"></label>
-  <label class="fi">Pays<select id="fFreq">${opt([['monthly','Monthly'],['quarterly','Quarterly'],['annual','Yearly'],['bullet','All at maturity'],['none','Unknown / none']],p.freq)}</select></label>
-  <label class="fi">Pay day of month<input id="fDay" type="number" min="1" max="31" value="${p.day??''}" placeholder="31 = month-end"></label>
-  <label class="fi">First payment on (optional)<input id="fFirst" type="date" value="${p.first||''}"></label>
-  <label class="fi">Matures / due on<input id="fMat" type="date" value="${x.maturity||''}"></label>
-  <label class="fi">Expected repayment ₹ (invoice deals)<input id="fExp" type="number" step="0.01" value="${x.expected_net??''}"></label>
-  <label class="fi">Rating<input id="fRat" value="${esc(x.rating||'')}"></label>
-  <label class="fi">Risk rating to use (if unrated or you disagree)<input id="fRisk" value="${esc(x.risk_rating||'')}" placeholder="e.g. A- (blank = automatic)"></label>
-  <label class="fi">TDS deducted<select id="fTds">${opt([['1','Yes (10%)'],['0','No (tax-free)']],x.tds===false?'0':'1')}</select></label>
-  <label class="eq">NSE symbol (shares, ETFs, REITs, InvITs)<input id="fSym" value="${esc(x.symbol||'')}"></label>
-  <label class="eq">AMFI scheme code (mutual funds)<input id="fMf" value="${esc(x.mf_code||'')}"></label>
-  <label class="eq">Grip sweep / parking fund (counts in my pool)<select id="fSweep">${opt([['0','No'],['1','Yes']],x.sweep?'1':'0')}</select></label>
-  <label class="eq">Value ₹ on date below<input id="fVal" type="number" value="${x.value??''}"></label>
-  <label class="eq">Value date<input id="fVd" type="date" value="${x.value_date||''}"></label>
-  <label style="grid-column:1/-1">Words the bank uses for its payments (comma separated)<input id="fKw" value="${esc((x.keywords||[]).join(', '))}" placeholder="e.g. KEERTANA FINSERV"></label>
-  <label>In my investment pool<select id="fPool">${opt([['','Automatic (bonds, PTCs, invoice deals)'],['1','Yes'],['0','No']],x.pool===true?'1':x.pool===false?'0':'')}</select></label>
-  <label style="grid-column:1/-1">Notes<input id="fNote" value="${esc(x.notes||'')}"></label>
- </div>
- <div class="row" style="margin-top:16px">${h&&h.status!=='closed'?`<button class="btn sec" onclick="closeH('${h.id}')">Mark matured / sold</button>`:''}<span class="grow"></span>
- <button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="saveH(${h?`'${h.id}'`:'null'})">Save</button></div>`);
- const sw=()=>{const e=['stock','etf','mf','reit','invit'].includes($('#fCat').value);$$('#dlgIn .fi').forEach(l=>l.classList.toggle('hidden',e));$$('#dlgIn .eq').forEach(l=>l.classList.toggle('hidden',!e))};$('#fCat').onchange=sw;sw()}
-async function saveH(id){const v=s=>$(s).value.trim(),n=s=>v(s)===''?null:Number(v(s));const cat=v('#fCat');
- const o={name:v('#fName'),category:cat,platform:v('#fPlat'),owner:v('#fOwn'),purchase_date:v('#fBuy')||null,invested:n('#fInv'),notes:v('#fNote'),
-  keywords:v('#fKw').split(',').map(s=>s.trim()).filter(Boolean),pool:v('#fPool')===''?null:v('#fPool')==='1'};
- if(!o.name){toast('Please give it a name');return}
- if(['stock','etf','mf','reit','invit'].includes(cat)){Object.assign(o,{symbol:v('#fSym')||null,mf_code:n('#fMf'),value:n('#fVal'),value_date:v('#fVd')||null,sweep:v('#fSweep')==='1'});if(['reit','invit'].includes(cat))o.payout={freq:'quarterly-distribution'}}
- else{Object.assign(o,{face:n('#fFace'),coupon:n('#fCpn')==null?null:n('#fCpn')/100,maturity:v('#fMat')||null,rating:v('#fRat'),risk_rating:v('#fRisk')||null,tds:v('#fTds')==='1',
-  payout:{freq:v('#fFreq'),day:n('#fDay')}});if(v('#fFirst'))o.payout.first=v('#fFirst');if(n('#fExp'))o.expected_net=n('#fExp');
-  if(cat==='invoice'){o.deal_id=v('#fIsin');o.payout={freq:'bullet'};if(!o.keywords.length)o.keywords=['TEXTERITY','ALTGRAAF','RTGS UTR NO IDFBR']}else o.isin=v('#fIsin')||null;
-  if(!o.keywords.length){toast('Add at least one word the bank uses for this holding (usually the issuer name)');return}}
- if(id)o.id=id;
- try{await api('/api/holding',o);dlgClose();toast(id?'Saved':'Added to your portfolio');H=null;if(!$('#t-portfolio').classList.contains('hidden'))loadPortfolio()}catch(e){toast(e.message)}}
-async function closeNow(id,when){await api('/api/close',{id,when,reason:'gone from site; repayment seen in bank'});toast('Marked matured');loadPortfolio()}
-async function closeH(id){const when=prompt('Matured / sold on (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(!when)return;await api('/api/close',{id,when,reason:'matured or sold'});dlgClose();toast('Marked closed');loadPortfolio()}
-
-/* ---------- performance ---------- */
-let P=null,perfCat='';
-async function loadPerf(force){if(P&&!force){drawPerf();return}const b=$('#perfBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> Loading prices…';
- try{P=await api('/api/performance'+(force?'?refresh=1':''));drawPerf();const inc=await api('/api/income');drawInc(inc)}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Refresh prices'}}
-function spark(a){if(!a||a.length<2)return'';const mn=Math.min(...a),mx=Math.max(...a),w=110,h=26;const pts=a.map((v,i)=>`${(i*w/(a.length-1)).toFixed(1)},${(h-(v-mn)/(mx-mn||1)*h).toFixed(1)}`).join(' ');
- return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${a[a.length-1]>=a[0]?'#1f7a4d':'#b42318'}" stroke-width="1.5" points="${pts}"/></svg>`}
-let pSort='value_now',pDir=-1;
-function drawPerf(){if(!P)return;const own=$('#owner').value;const rows=P.rows.filter(r=>!own||r.owner===own);
- $('#perfNote').textContent=`Prices as of ${P.at}. "Value now" scales the 21 Nov 2026 value by the price change since then.`+(P.error?' '+P.error:'');
- const cats=['mf','etf','stock','reit','invit'].filter(k=>rows.some(r=>r.category===k));
- $('#perfTiles').innerHTML=cats.map(k=>{const rs=rows.filter(r=>r.category===k&&r.value_now);const b=rs.reduce((s,r)=>s+r.base_value,0),n=rs.reduce((s,r)=>s+r.value_now,0);
-  return `<div class="tile ${perfCat===k?'sel':''}" onclick="perfCat=perfCat==='${k}'?'':'${k}';drawPerf()"><b>${CAT[k]}</b><div class="big">₹${inr(n)}</div><div class="muted">${pct(b?100*(n/b-1):null)} since 21 Nov</div></div>`}).join('');
- const nb=P.rows.find(r=>/NIFTY 50/i.test(r.name));
- const L=rows.filter(r=>!perfCat||r.category===perfCat).sort((a,b)=>((a[pSort]??-1e15)>(b[pSort]??-1e15)?1:-1)*pDir);
- const th=(k,l,c='num')=>`<th class="${c}" onclick="pDir=pSort==='${k}'?-pDir:-1;pSort='${k}';drawPerf()">${l}</th>`;
- $('#perfT').innerHTML=`<tr>${th('name','Holding','')}${th('category','Type','')}<th>Last 6 months</th>${th('r1m','1 month')}${th('r3m','3 months')}${th('r6m','6 months')}${th('r1y','1 year')}${th('value_now','Value now ₹')}</tr>`+
- (nb?`<tr style="background:#f3f6fa"><td><b>Benchmark: Nifty 50</b></td><td></td><td>${spark(nb.spark)}</td><td class="num">${pct(nb.r1m)}</td><td class="num">${pct(nb.r3m)}</td><td class="num">${pct(nb.r6m)}</td><td class="num">${pct(nb.r1y)}</td><td></td></tr>`:'')+
- L.map(r=>`<tr><td>${esc(r.name)}${r.owner!=='You'?` <span class="tag">${esc(r.owner)}</span>`:''}${r.plan?`<div class="muted" style="font-size:12px">${esc(r.plan)}</div>`:''}${r.error?`<div class="neg" style="font-size:12px">${esc(r.error)}</div>`:''}</td><td>${CAT[r.category]}</td><td>${spark(r.spark)}</td><td class="num">${pct(r.r1m)}</td><td class="num">${pct(r.r3m)}</td><td class="num">${pct(r.r6m)}</td><td class="num">${pct(r.r1y)}</td><td class="num">${inr(r.value_now)}</td></tr>`).join('')}
-function drawInc(d){$('#incT').innerHTML=d.rows.length?`<tr><th>Holding</th><th>Type</th><th>Platform</th><th class="num">Received ₹</th><th class="num">of which income ₹</th><th class="num">Outstanding ₹</th><th class="num">Annualised</th></tr>`+d.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${CAT[r.category]}</td><td>${esc(r.platform)}</td><td class="num">${inr(r.received)}</td><td class="num">${inr(r.income)}</td><td class="num">${inr(r.outstanding)}</td><td class="num">${r.annualised_pct==null?'–':r.annualised_pct.toFixed(1)+'%'}</td></tr>`).join('')+`<tr><td colspan="7" class="muted">Period ${fmtD(d.from)} – ${fmtD(d.to)}</td></tr>`:'<tr><td class="muted">No history yet.</td></tr>'}
-
-/* ---------- IRR ---------- */
-let I=null,irrCat='',irrOpen=null;
-async function loadIrr(){I=await api('/api/irr');const p=I.pool;$('#poolAmt').value=p.amount;$('#poolStart').value=p.start;$('#idleRate').value=(p.idle_rate*100).toFixed(2);drawIrr()}
-async function savePool(){await api('/api/settings',{pool_amount:Number($('#poolAmt').value),pool_start:$('#poolStart').value,idle_rate:Number($('#idleRate').value)/100});toast('Saved');loadIrr()}
-const ip=x=>x==null?'–':`<span class="${x>=0?'pos':'neg'}">${x.toFixed(1)}%</span>`;
-function drawIrr(){const p=I.pool;
- $('#irrTiles').innerHTML=`<div class="tile"><b>Whole pool return</b><div class="big">${ip(p.irr)} a year</div><div class="muted">₹${inr(p.amount)} on ${fmtD(p.start)} is worth ₹${inr(p.value_now)} today${p.added?` (plus ₹${inr(p.added)} you put in beyond the pool)`:''}. Includes idle cash at ${(p.idle_rate*100).toFixed(1)}% and the funds.</div></div>
- <div class="tile"><b>What the investments earn</b><div class="big">${ip(p.invest_irr)} a year</div><div class="muted">only while the money is invested · ${Object.entries(I.by_category).filter(([k])=>k!=='taxfree').map(([k,v])=>`${CAT[k].split(' (')[0]} ${v==null?'–':v.toFixed(1)+'%'}`).join(' · ')}</div></div>
- <div class="tile"><b>Cost of idle cash</b><div class="big neg">₹${inr(p.idle_cost)}</div><div class="muted">what the idle money would have earned more if invested · on average ₹${inr(p.idle_avg)} sat idle; it earned ₹${inr(p.idle_interest)}</div></div>
- <div class="tile"><b>How safe the pool is</b>${p.mix.map(m=>`<div class="muted">${esc(m.band)}: <b>${m.pct}%</b> (₹${inr(m.value)})</div>`).join('')}<div class="muted" style="margin-top:4px">Sharpe-style ratio: ${p.sharpe.value==null?esc(p.sharpe.note):`<b>${p.sharpe.value}</b> · ${esc(p.sharpe.note)}`}</div></div>
- <div class="tile"><b>Idle now</b><div class="big">₹${inr(p.idle_now)}</div><div class="muted">ready to reinvest · <a href="#" onclick="$('[data-t=cash]').click();return false">see opportunities</a></div></div>`;
- const D=p.monthly,mx=Math.max(p.amount,...D.map(d=>d.invested+d.funds+Math.max(d.idle,0)))*1.05;
- $('#bars').innerHTML=D.map(d=>`<div class="stack" title="${fmtD(d.date)}: invested ₹${inr(d.invested)}, funds ₹${inr(d.funds)}, idle ₹${inr(d.idle)}"><i style="height:${100*Math.max(d.idle,0)/mx}%;background:#e0a100"></i><i style="height:${100*d.funds/mx}%;background:#5b8def"></i><i style="height:${100*d.invested/mx}%;background:var(--ok)"></i></div>`).join('')+`<span class="pl" style="bottom:${100*p.amount/mx}%"></span>`;
- $('#barlab').innerHTML=D.map(d=>`<span>${new Date(d.date+'T00:00').toLocaleDateString('en-IN',{month:'short',day:d.date.endsWith('-01')?undefined:'numeric'})}</span>`).join('');
- $('#poolNote').innerHTML=`Dashed line = the ₹${inr(p.amount)} pool. Counted in the pool: bonds, PTCs/SDIs and invoice deals (any platform, including new ones you add), funds marked as Grip sweep / parking, and anything you mark "In my pool" in ② My portfolio. Left out: tax-free bonds and bonds bought before ${p.exclude_before.slice(0,4)}. Idle cash = pool money not in an investment or fund; it is assumed to sit in the bank earning ${(p.idle_rate*100).toFixed(1)}%.${p.no_purchase_record.length?` ${p.no_purchase_record.length} older holdings have no purchase record and are counted at the principal they repaid.`:''}`;
- const st=$('#irrStatus').value;const all=I.rows.filter(r=>st==='all'||(st==='closed'?r.status==='closed':r.status!=='closed'));
- const cats=['bond','ptc','invoice','taxfree'].filter(k=>all.some(r=>r.category===k));
- $('#irrChips').innerHTML=`<span class="chip ${!irrCat?'on':''}" onclick="irrCat='';drawIrr()">All</span>`+cats.map(k=>`<span class="chip ${irrCat===k?'on':''}" onclick="irrCat='${k}';drawIrr()">${CAT[k]}${I.by_category[k]!=null?' · '+I.by_category[k].toFixed(1)+'%':''}</span>`).join('');
- const L=all.filter(r=>!irrCat||r.category===irrCat).sort((a,b)=>(b.irr??-99)-(a.irr??-99));
- $('#irrT').innerHTML='<tr><th>Investment</th><th>Platform</th><th class="num">Invested ₹</th><th class="num">Received ₹</th><th class="num">IRR so far</th><th class="num">Expected</th><th class="num">Days</th></tr>'+
-  L.map(r=>`<tr class="click" onclick="irrOpen=irrOpen==='${r.id}'?null:'${r.id}';drawIrr()"><td>${esc(r.name)}</td><td>${esc(r.platform||'')}</td><td class="num">${inr(r.invested)}</td><td class="num">${inr(r.received)}</td><td class="num">${r.irr==null?'<span class="muted">–</span>':ip(r.irr)}</td><td class="num">${r.expected_irr==null?'–':r.expected_irr.toFixed(1)+'%'}</td><td class="num">${r.days??''}</td></tr>`+
-  (irrOpen===r.id?`<tr class="detail"><td colspan="7">${esc(r.basis)}${r.irr!=null&&r.expected_irr!=null?` · ${r.irr<r.expected_irr-1?'Below the expected yield (TDS takes about a tenth of the interest; also check for missed payments).':'In line with or above the expected yield.'}`:''}</td></tr>`:'')).join('')}
-
-/* ---------- cash to reinvest ---------- */
-const RATING_ORDER=['AAA','AA+','AA','AA-','A+','A','A-','BBB+','BBB','BBB-'];
-function oppRank(o){if((o.platform||'').toLowerCase()==='altgraaf'){const p=(o.name+' '+(o.note||'')).toLowerCase();return p.includes('armour')?-3:p.includes('smart')?-2:-1}
- const r=(o.rating||'').toUpperCase().replace('(CE)','').trim();const i=RATING_ORDER.indexOf(r);return i<0?50:i}
-let C=null;
-async function loadCash(){C=await api('/api/reinvest');drawCash();RK=await api('/api/risk');drawRisk()}
-let RK=null;
-const pc=x=>x==null?'–':Number(x).toFixed(2)+'%';
-function drawRisk(){const P=RK.pool,T=RK.target,S=RK.settings;
- const ok=r=>RATING_ORDER.indexOf(r)<=RATING_ORDER.indexOf(T.rating);
- $('#riskTiles').innerHTML=`<div class="tile"><b>Pool risk level</b><div class="big ${ok(P.rating)?'pos':'neg'}">${P.rating}</div><div class="muted">your limit: ${T.rating} · invested part alone: ${P.invested_rating} · chance of a default ${P.pd}% a year</div></div>
- <div class="tile"><b>Expected yearly loss from defaults</b><div class="big">₹${inr(P.expected_loss)}</div><div class="muted">${P.expected_loss_pct}% of the pool, assuming half is recovered</div></div>
- <div class="tile"><b>Pool return after tax (expected)</b><div class="big ${P.post_tax>=T.post_tax?'pos':''}">${pc(P.post_tax)}</div><div class="muted">yield ${pc(P.yield)} before tax · target ${pc(T.post_tax)} needs ${pc(T.pre_tax_needed)} before tax at your ${(S.tax_rate*100).toFixed(1)}% tax rate</div></div>`;
- $('#frontT').innerHTML='<tr><th>Risk level of the pool</th><th class="num">Best return after tax</th><th>How (share of the pool)</th></tr>'+RK.frontier.map(f=>`<tr style="${f.level===T.rating?'background:#f3f6fa;font-weight:600':''}"><td>${f.level}</td><td class="num">${f.post_tax>=T.post_tax?`<span class="pos">${pc(f.post_tax)}</span>`:pc(f.post_tax)}</td><td class="muted">${Object.entries(f.mix).map(([k,v])=>`${v}% ${esc(k)}`).join(' + ')}</td></tr>`).join('');
- const reach=RK.frontier.find(f=>f.post_tax>=T.post_tax);
- $('#frontNote').innerHTML=`After tax and expected default losses, using today's yields on your platforms. Baseline: government bonds / RBI bonds / a corporate bond fund give about ${pc(S.baseline_post_tax*100)} after tax. `+(reach?`<b>Your ${pc(T.post_tax)} target is reached from about the ${reach.level} level.</b>`:`<b>Your ${pc(T.post_tax)} target is not reachable at these yields within BBB-.</b>`);
- const L=RK.plan;
- $('#planBox').innerHTML=`<p>Available: ₹${inr(L.available)} (idle ₹${inr(L.idle)} + ₹${inr(L.coming)} coming back in 30 days). altGraaf now ₹${inr(L.altgraaf_now)} of your ₹${inr(L.altgraaf_target)} short-term sleeve.</p>`+
-  (L.items.length?'<table><tr><th>Put</th><th>Into</th><th class="num">Typical yield</th><th>Rating used</th><th>Why</th></tr>'+L.items.map(x=>`<tr><td class="num"><b>₹${inr(x.amount)}</b></td><td>${esc(x.bucket)}${x.offers&&x.offers.length?`<div class="muted" style="font-size:12px">e.g. ${x.offers.map(o=>`${esc(o.name)} (${esc(o.platform)}, ${o.yield}%, ${o.tenure_months||'?'} mo)`).join('; ')}</div>`:''}</td><td class="num">${(x.yield*100).toFixed(2)}%</td><td>${x.rating}</td><td class="muted">${esc(x.why)}</td></tr>`).join('')+'</table>':'<p class="muted">Nothing to invest right now.</p>')+
-  `<p class="muted">After this plan the pool would be at <b>${L.rating_after}</b>. Spread each bucket over several issuers: no more than ₹${inr(S.issuer_cap)} in one company. This is a suggestion from the app's rules, not investment advice; read each offer document before investing.</p>`+
-  (RK.sweep.length?`<p><b>Turn on Grip Infinite for these riskier holdings</b>, so their payouts are reinvested at once instead of waiting in the bank: ${RK.sweep.map(r=>esc(r.name)).join(', ')}.</p>`:'');
- $('#riskT').innerHTML='<tr><th>Investment</th><th>Platform</th><th class="num">Value ₹</th><th>Rating</th><th class="num">Default chance / yr</th><th class="num">Yield</th><th class="num">After tax & loss</th></tr>'+RK.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.platform||'')}</td><td class="num">${inr(r.value)}</td><td>${r.rating}${r.why!=='credit rating'?` <span class="muted" style="font-size:12px">(${esc(r.why)})</span>`:''}</td><td class="num">${r.pd}%</td><td class="num">${r.yield==null?'–':r.yield+'%'}</td><td class="num">${pc(r.post_tax)}</td></tr>`).join('');
- $('#issT').innerHTML='<tr><th>Company</th><th class="num">₹</th><th class="num">Share of pool</th></tr>'+RK.issuers.slice(0,12).map(x=>`<tr><td>${esc(x.name)}${x.over?' <span class="tag" style="background:#fde2e2">above your ₹'+inr(S.issuer_cap)+' limit</span>':''}</td><td class="num">${inr(x.value)}</td><td class="num">${x.pct}%</td></tr>`).join('')}
-function riskSetDlg(){const S=RK.settings;dlg(`<h2>Risk and tax assumptions</h2><div class="form">
- <label>Your tax rate on interest % (slab + 4% cess)<input id="rs_tax" type="number" step="0.1" value="${(S.tax_rate*100).toFixed(1)}"></label>
- <label>Risk level you accept<select id="rs_t">${['AA','A+','A','A-','BBB+'].map(r=>`<option ${r===S.target_rating?'selected':''}>${r}</option>`).join('')}</select></label>
- <label>Target return after tax %<input id="rs_ret" type="number" step="0.25" value="${(S.target_post_tax*100).toFixed(2)}"></label>
- <label>Safety margin on default rates (×)<input id="rs_m" type="number" step="0.5" value="${S.pd_margin}"></label>
- <label>Share lost if a company defaults %<input id="rs_l" type="number" step="5" value="${S.lgd*100}"></label>
- <label>Most in one company ₹<input id="rs_cap" type="number" step="50000" value="${S.issuer_cap}"></label>
- <label>altGraaf short-term sleeve ₹<input id="rs_ag" type="number" step="100000" value="${S.altgraaf_sleeve}"></label></div>
- <p class="muted">Default chance per year used now: ${Object.entries(RK.pd_table).filter(([k])=>!k.endsWith('+')||k.length<4).map(([k,v])=>`${k} ${v}%`).join(' · ')}</p>
- <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="saveRiskSet()">Save</button></div>`)}
-async function saveRiskSet(){const n=s=>Number($(s).value);await api('/api/settings',{tax_rate:n('#rs_tax')/100,target_rating:$('#rs_t').value,target_post_tax:n('#rs_ret')/100,pd_margin:n('#rs_m'),lgd:n('#rs_l')/100,issuer_cap:n('#rs_cap'),altgraaf_sleeve:n('#rs_ag')});dlgClose();RK=await api('/api/risk');drawRisk()}
-function drawCash(){if(!C)return;
- $('#cashTiles').innerHTML=`<div class="tile"><b>Idle cash in the pool</b><div class="big">₹${inr(C.idle_now)}</div><div class="muted">earning about ${(C.idle_rate*100).toFixed(1)}% in the bank</div></div>
- <div class="tile"><b>In funds</b><div class="big">₹${inr(C.in_funds)}</div><div class="muted">Grip sweep / parking funds</div></div>
- <div class="tile"><b>Coming back in 30 days</b><div class="big">₹${inr(C.coming_total)}</div><div class="muted">${C.coming.length} payments and repayments</div></div>
- <div class="tile"><b>Pool return so far</b><div class="big">${ip(C.pool_irr)}</div><div class="muted">investments alone ${ip(C.invest_irr)} · idle cash cost ₹${inr(C.idle_cost)}</div></div>`;
- $('#fundT').innerHTML=C.funds.length?'<tr><th>Fund</th><th>Platform</th><th class="num">Value ₹</th><th>As of</th></tr>'+C.funds.map(f=>`<tr><td>${esc(f.name)}${f.sweep?' <span class="tag">sweep</span>':''}</td><td>${esc(f.platform||'')}</td><td class="num">${inr(f.value)}</td><td>${fmtD(f.as_of)}</td></tr>`).join(''):'<tr><td class="muted">No funds in the pool yet.</td></tr>';
- $('#soonT').innerHTML=C.coming.length?'<tr><th>Date</th><th>Investment</th><th>Platform</th><th class="num">Expected ₹</th><th class="num">of which principal ₹</th></tr>'+C.coming.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${esc(x.name)}</td><td>${esc(x.platform||'')}</td><td class="num">${inr(x.amount)}</td><td class="num">${x.principal?inr(x.principal):''}</td></tr>`).join(''):'<tr><td class="muted">Nothing due in the next 30 days.</td></tr>';
- const O=C.opportunities||{items:[]};const cash=C.idle_now+C.coming_total;
- const so=$('#oppSort').value;let L=(O.items||[]).slice().sort((a,b)=>so==='yield'?(b.yield||0)-(a.yield||0):(oppRank(a)-oppRank(b))||((b.yield||0)-(a.yield||0)));if($('#oppFit').checked)L=L.filter(o=>!o.min_invest||o.min_invest<=cash);
- $('#oppNote').innerHTML=O.read_at?`Read ${esc(O.read_at)} from ${esc((O.platforms||[]).join(', '))}. Idle cash plus money coming back in 30 days: ₹${inr(cash)}.`:'Not read yet. Log in to Grip, Wint Wealth, altGraaf and 360 ONE in Chrome and ask Claude to "scout opportunities".';
- $('#oppT').innerHTML=L.length?'<tr><th>Opportunity</th><th>Platform</th><th class="num">Yield</th><th>Rating</th><th class="num">Tenure</th><th>Pays</th><th class="num">Minimum ₹</th></tr>'+L.map(o=>`<tr><td>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a>`:esc(o.name)}${o.note?`<div class="muted" style="font-size:12px">${esc(o.note)}</div>`:''}</td><td>${esc(o.platform)}</td><td class="num">${o.yield==null?'–':o.yield.toFixed(2)+'%'}</td><td>${esc(o.rating||'')}</td><td class="num">${o.tenure_months?o.tenure_months+' mo':''}</td><td>${esc(o.payout||'')}</td><td class="num">${inr(o.min_invest)}</td></tr>`).join(''):''}
-
-/* ---------- tax ---------- */
-let T=null;
-async function loadTax(){const fy=$('#taxFy').value||'',ow=$('#taxOwner').value||'You';T=await api(`/api/tax?fy=${encodeURIComponent(fy)}&owner=${encodeURIComponent(ow)}`);
- if(!$('#taxFy').options.length){$('#taxFy').innerHTML=T.fys.map(f=>`<option ${f===T.fy?'selected':''}>${f}</option>`).join('');$('#taxOwner').innerHTML=T.owners.map(o=>`<option ${o===T.owner?'selected':''}>${esc(o)}</option>`).join('')}
- drawTax()}
-function drawTax(){const S=T.summary;
- $('#taxNote').innerHTML=`FY ${T.fy} (${fmtD(T.from)} – ${fmtD(T.to)}) · ${esc(T.law)} · bank data for ${T.months.length} months${T.months.length?` (${T.months[0]} to ${T.months[T.months.length-1]})`:''}. Load the statements for any missing months in ① to complete it.`;
- $('#taxTiles').innerHTML=`<div class="tile"><b>Taxed at your slab rate</b><div class="big">₹${inr(S.slab_income)}</div><div class="muted">interest ₹${inr(S.interest)} · dividends ₹${inr(S.dividends)} · REIT/InvIT ₹${inr(S.reit_taxable)}${S.to_confirm?` · plus interest inside ₹${inr(S.to_confirm)} of mixed repayments, to confirm from AIS`:''}</div></div>
- <div class="tile"><b>TDS already deducted</b><div class="big">₹${inr(S.tds)}</div><div class="muted">estimated; check with Form 26AS / AIS</div></div>
- <div class="tile"><b>Exempt income</b><div class="big">₹${inr(S.exempt)}</div><div class="muted">tax-free bonds and exempt REIT/InvIT dividends</div></div>
- <div class="tile"><b>Long-term gains (12.5%)</b><div class="big">₹${inr(S.ltcg)}</div><div class="muted">REIT/InvIT repayment of debt ₹${inr(S.reit_repayment)} (not taxed now)</div></div>`;
- const L=T.lines,tb=(rows,head,f)=>rows.length?head+rows.map(f).join(''):'<tr><td class="muted">None in this year.</td></tr>';
- $('#taxInt').innerHTML=tb(L.interest,'<tr><th>Investment</th><th>Platform</th><th class="num">Received ₹</th><th class="num">Interest before TDS ₹</th><th class="num">TDS ₹</th></tr>',g=>`<tr><td>${esc(g.name)}${g.check?`<div class="muted" style="font-size:12px">⚠ ${esc(g.check)}${g.confirm?' · not in the totals':''}</div>`:''}</td><td>${esc(g.platform||'')}</td><td class="num">${inr(g.received)}</td><td class="num">${inr(g.income)}</td><td class="num">${inr(g.tds)}</td></tr>`)+(L.interest.length?`<tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${inr(S.interest)}</b></td><td class="num"><b>${inr(L.interest.filter(g=>!g.confirm).reduce((a,g)=>a+g.tds,0))}</b></td></tr>`:'');
- $('#taxDiv').innerHTML=tb(L.dividend,'<tr><th>Company</th><th class="num">Payouts</th><th class="num">Dividend ₹</th><th class="num">TDS ₹</th></tr>',g=>`<tr><td>${esc(g.name)}</td><td class="num">${g.n}</td><td class="num">${inr(g.income)}</td><td class="num">${inr(g.tds)}</td></tr>`)+(L.dividend.length?`<tr><td><b>Total</b></td><td></td><td class="num"><b>${inr(S.dividends)}</b></td><td></td></tr>`:'');
- const P=['interest','dividend_exempt','dividend_taxable','rent','repayment','other'],PL={interest:'Interest',dividend_exempt:'Dividend (exempt)',dividend_taxable:'Dividend (taxable)',rent:'Rent',repayment:'Repayment of debt',other:'Other'};
- $('#taxReit').innerHTML=tb(L.reit,`<tr><th>Trust</th><th class="num">Received ₹</th>${P.map(k=>`<th class="num">${PL[k]} ₹</th>`).join('')}</tr>`,g=>`<tr class="click" onclick="splitDlg('${g.id}')"><td>${esc(g.name)}${g.split_known?'':' <span class="tag">enter split</span>'}</td><td class="num">${inr(g.received)}</td>${P.map(k=>`<td class="num">${g.parts[k]?inr(g.parts[k]):''}</td>`).join('')}</tr>`);
- $('#taxEx').innerHTML=tb(L.exempt,'<tr><th>Bond</th><th class="num">Interest ₹</th></tr>',g=>`<tr><td>${esc(g.name)}</td><td class="num">${inr(g.income)}</td></tr>`);
- $('#taxGain').innerHTML=tb(L.gains,'<tr><th>Bond</th><th>Repaid</th><th class="num">Cost ₹</th><th class="num">Principal back ₹</th><th class="num">Gain ₹</th><th>Tax</th></tr>',g=>`<tr><td>${esc(g.name)}${g.note?`<div class="muted" style="font-size:12px">${esc(g.note)}</div>`:''}</td><td>${fmtD(g.date)}</td><td class="num">${inr(g.cost)}</td><td class="num">${inr(g.proceeds)}</td><td class="num">${g.gain==null?'–':inr(g.gain)}</td><td>${esc(g.kind)}</td></tr>`)}
-function splitDlg(id){const g=T.lines.reit.find(x=>x.id===id),sp=g.split_known?g.split:{};const P=[['interest','Interest'],['dividend_exempt','Dividend, exempt'],['dividend_taxable','Dividend, taxable'],['rent','Rent (REITs)'],['repayment','Repayment of debt / capital'],['other','Other income']];
- dlg(`<h2>Payout split: ${esc(g.name)}</h2><p class="muted">From the trust's payout notice or its annual tax statement, enter each part as a % of the payout (or the rupee amounts per unit: the app only uses the proportions).</p>
- <div class="form">${P.map(([k,l])=>`<label>${l}<input id="sp_${k}" type="number" step="0.01" value="${sp[k]??''}"></label>`).join('')}</div>
- <div class="row" style="margin-top:16px"><button class="btn sec" onclick="saveSplit('${id}',true)">Clear</button><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="saveSplit('${id}')">Save</button></div>`)}
-async function saveSplit(id,clear){const ks=['interest','dividend_exempt','dividend_taxable','rent','repayment','other'];const sp={};ks.forEach(k=>sp[k]=Number($('#sp_'+k).value||0));
- await api('/api/tax_split',{id,split:clear?null:sp});dlgClose();loadTax()}
-
-/* ---------- my platforms ---------- */
-async function platDlg(){const s=await api('/api/settings');const P=s.platforms||[];
- dlg(`<h2>My platforms</h2><p class="muted">Only money sent to these counts as an investment in the checks; bill payments and other transfers are left out. Add a new website here when you start using it: give its name and the words your bank shows for payments to it (look at a payment in your statement).</p>
- <table id="platT">${P.map((p,i)=>`<tr><td><input class="pn" value="${esc(p.name)}"></td><td style="width:60%"><input class="pw" style="width:100%" value="${esc((p.bank_words||[]).join(', '))}"></td><td><button class="btn sec small" onclick="this.closest('tr').remove()">Remove</button></td></tr>`).join('')}</table>
- <div class="row" style="margin-top:10px"><button class="btn sec" onclick="$('#platT').insertAdjacentHTML('beforeend','<tr><td><input class=pn placeholder=Name></td><td><input class=pw style=width:100% placeholder=&quot;e.g. BONDBAZAAR, BOND BAZAAR&quot;></td><td></td></tr>')">+ Add a platform</button><span class="grow"></span>
- <button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="savePlat()">Save</button></div>`)}
-async function savePlat(){const P=$$('#platT tr').map(r=>({name:r.querySelector('.pn').value.trim(),bank_words:r.querySelector('.pw').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean)})).filter(p=>p.name&&p.bank_words.length);
- await api('/api/settings',{platforms:P});dlgClose();toast('Saved. Run the check again to apply it.')}
-
-/* ---------- iPhone ---------- */
-let SET=null;
-(async()=>{try{SET=await api('/api/settings');if(SET.is_mac)$('#phoneBtn').classList.remove('hidden')}catch(e){}})();
-async function phoneDlg(){SET=await api('/api/settings');const on=SET.phone_access;
- dlg(`<h2>Use the checker on your iPhone</h2>
- <h3>iPhone app (works with the Mac switched off)</h3>
- <p>On the iPhone, open <b style="font-size:17px">${esc(PHONE_APP_URL)}</b> in Safari, then Share → <b>Add to Home Screen</b>. Your data is kept only on the phone.</p>
- <p><button class="btn" onclick="copyToPhone()">Copy data to iPhone…</button> <span class="muted">saves a file; AirDrop it to the iPhone (or put it in iCloud Drive) and open it in the app with Data → Bring in data from the Mac.</span></p>
- <p><button class="btn sec" onclick="fromPhone()">Bring in data from iPhone…</button> <span class="muted">pick a file saved on the iPhone with Data → Save a copy of the data. It replaces the data here (a backup is kept).</span></p>
- <h3 style="margin-top:18px">Or open this Mac's checker from the phone</h3>
- <p>Your iPhone can open this app over your home Wi-Fi while the Mac is on and the app is running. Other devices need the PIN.</p>
- <p><label><input type="checkbox" id="phOn" ${on?'checked':''}> <b>Allow my iPhone (with PIN)</b></label></p>
- <div class="${on?'':'hidden'}" id="phInfo">
-  <p>1. On the iPhone (same Wi-Fi), open Safari and go to:<br>${SET.addresses.map(a=>`<b style="font-size:18px">${esc(a)}</b>`).join('<br>or ')}</p>
-  <p><b>Away from home:</b> ${SET.tailscale?`with Tailscale on the iPhone, use <b style="font-size:18px">${esc(SET.tailscale)}</b> (works on mobile data too, private to your devices).`:'install Tailscale on this Mac and your iPhone (see README, "Use it away from home"); its address will then show here.'}</p>
-  <p>2. Enter the PIN: <b style="font-size:22px;letter-spacing:4px">${esc(SET.phone_pin)}</b> <button class="btn sec small" onclick="newPin()">New PIN</button></p>
-  <p>3. Tap Share → <b>Add to Home Screen</b> to get an app icon.</p>
-  <p class="muted">If the Mac asks whether Python may accept incoming connections, choose Allow. A new PIN logs the phone out.</p>
- </div>
- <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn" onclick="dlgClose()">Done</button></div>`);
- $('#phOn').onchange=async e=>{await api('/api/settings',{phone_access:e.target.checked});phoneDlg()}}
-async function newPin(){await api('/api/settings',{new_pin:true});phoneDlg()}
-const PHONE_APP_URL='https://1bmohanrao.github.io/Portfolio-Returns/';
-async function copyToPhone(){const b=await api('/api/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));a.download=`returns-checker-data-${new Date().toLocaleDateString('en-CA')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),2000);toast('Saved to Downloads: now AirDrop it to your iPhone')}
-function fromPhone(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const r=await api('/api/import',JSON.parse(await f.text()));toast(`Brought in ${r.files} files from the iPhone`);dlgClose();location.reload()}catch(e){toast(e.message)}};i.click()}
-
-/* ---------- runs ---------- */
-async function loadRuns(){const r=await api('/api/runs');$('#runT').innerHTML=r.length?'<tr><th>Checked</th><th>Statement period</th><th>Received</th><th>Amount differs</th><th>Missing</th></tr>'+r.map(x=>`<tr class="click" onclick="openRun('${x.id}')"><td>${esc(x.id.replace('_',' '))}</td><td>${fmtD(x.from)} – ${fmtD(x.to)}</td><td>${x.counts.received}</td><td>${x.counts.amount_differs}</td><td class="${x.counts.missing?'neg':''}">${x.counts.missing}</td></tr>`).join(''):'<tr><td class="muted">No saved checks yet. Run a check and press "Save this check".</td></tr>'}
-async function openRun(id){R=await api('/api/run?id='+id);$$('#nav button')[0].click();showResult(true)}
+/* ---------- navigation ---------- */
+const DRAW={home,inv:invest,pay:payments,plan,more};let cur='home';
+function go(s,view){if(s==='inv'&&view)invView=view;cur=s;document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));
+ document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));DRAW[s]();window.scrollTo(0,0)}
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+function render(){DRAW[cur]()}
+async function refresh(){await load();render();toast('Up to date')}
+(async()=>{$('#s-home').innerHTML='<div class="loading">Opening your portfolio…</div>';
+ await window.PY;
+ try{await load();render()}catch(e){$('#s-home').innerHTML=`<div class="top"><h1>My returns</h1></div><div class="card">Bring in your data to begin: More → Bring in data from the Mac.<div class="muted">${esc(e.message)}</div></div>`}
+})();
 </script>
 </body>
 </html>
