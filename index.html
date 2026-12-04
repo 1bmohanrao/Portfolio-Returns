@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612041315"></script>
+<script src="phone.js?v=202612041323"></script>
 </head>
 <body>
 
@@ -204,7 +204,7 @@ function home(){
  <div class="grid2">
   <div class="stat ${riskCls}" onclick="go('plan')"><div class="lbl">Risk level</div><div class="v">${esc(rp.rating||'—')}</div><div class="s">your limit ${esc(tg.rating||'—')} · ${riskCls==='g'?'within limit':'above limit'}</div></div>
   <div class="stat ${taxCls}" onclick="go('plan')"><div class="lbl">Return after tax</div><div class="v">${pct(rp.post_tax)}</div><div class="s">target ${pct(tg.post_tax,0)}</div></div>
-  <div class="stat ${p.idle_now>200000?'a':''}" onclick="go('plan')"><div class="lbl">Money waiting</div><div class="v">${lakh(p.idle_now)}</div><div class="s">in bank and sweep funds</div></div>
+  <div class="stat ${p.idle_now>200000?'a':''}" onclick="go('plan')"><div class="lbl">Money waiting</div><div class="v">${lakh(p.idle_now)}</div><div class="s">in the bank${p.in_funds?` · plus ${lakh(p.in_funds)} in Grip sweep funds`:""}</div></div>
   <div class="stat" onclick="go('pay')"><div class="lbl">Coming in 30 days</div><div class="v">${lakh(comingT)}</div><div class="s">${coming.length} payments due</div></div>
  </div>
  <h2 class="sec">Needs attention <small>${alerts.length||''}</small></h2>
