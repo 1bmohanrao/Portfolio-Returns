@@ -1,6 +1,6 @@
 // iPhone app: runs the checker's own Python engine inside Safari (Pyodide), with the data kept on this phone only.
 (function(){
-const VERSION = '202612040919';
+const VERSION = '202612040950';
 const PYFILES = ['engine.py','irr.py','tax.py','risk.py','api.py','prices.py'];
 const boot = document.createElement('div');
 boot.id = 'boot';
@@ -69,17 +69,40 @@ function download(name, text) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
 function pickFile() {
+  // iPhone Safari only reports the picked file when the input is part of the page
   return new Promise(ok => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
-    i.onchange = () => ok(i.files[0]); i.click();
+    let i = document.getElementById('phoneFile');
+    if (i) i.remove();
+    i = document.createElement('input'); i.type = 'file'; i.id = 'phoneFile';
+    i.style.cssText = 'position:fixed;left:-1000px;top:0;opacity:0';
+    document.body.appendChild(i);
+    let done = false;
+    const got = () => { if (done) return; done = true; ok(i.files && i.files[0]); };
+    i.addEventListener('change', got); i.addEventListener('input', got);
+    i.click();
   });
+}
+function status(html) {
+  const d = document.getElementById('dlg');
+  document.getElementById('dlgIn').innerHTML = `<h2>Your data on this iPhone</h2>${html}`;
+  if (!d.open) d.showModal();
 }
 async function importFile() {
   const f = await pickFile(); if (!f) return;
+  status(`<p><b>Bringing in your data…</b></p><p class="muted">${esc(f.name)}. This takes a few seconds.</p>`);
   try {
-    const r = await window.PHONE_API('/api/import', JSON.parse(await f.text()));
-    alert(`Data copied to this iPhone (${r.files} files).`); location.reload();
-  } catch (e) { alert('Could not read that file: ' + e.message); }
+    let b;
+    try { b = JSON.parse(await f.text()); } catch (e) { throw new Error('this is not the file from "Copy data to iPhone" on the Mac'); }
+    const r = await window.PHONE_API('/api/import', b);
+    const h = await window.PHONE_API('/api/holdings');
+    const n = (h.holdings || []).length;
+    status(`<p style="font-size:18px"><b>✓ Done.</b> Your data is now on this iPhone: ${r.files} files, ${n} investments.</p>
+      <p>From now on just tap the ₹ icon on your home screen to see your returns.</p>
+      <div class="row"><span class="grow"></span><button class="btn" onclick="location.reload()">Show my returns</button></div>`);
+  } catch (e) {
+    status(`<p><b>Could not bring in that file.</b></p><p>${esc(e.message || String(e))}</p>
+      <div class="row"><span class="grow"></span><button class="btn sec" onclick="window.phoneData()">Back</button></div>`);
+  }
 }
 async function exportFile() {
   const b = await window.PHONE_API('/api/export');

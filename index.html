@@ -91,7 +91,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612040919"></script>
+<script src="phone.js?v=202612040950"></script>
 </head>
 <body>
 <header>
@@ -400,7 +400,7 @@ function downloadCsv(){const h=['Status','Due','Holding','Type','Platform','Expe
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`Returns_Check_${R.from}_to_${R.to}.csv`;a.click()}
 
 /* ---------- dialog ---------- */
-function dlg(html){$('#dlgIn').innerHTML=html;$('#dlg').showModal()}
+function dlg(html){$('#dlgIn').innerHTML=html;if(!$('#dlg').open)$('#dlg').showModal()}
 function dlgClose(){$('#dlg').close()}
 
 /* ---------- portfolio ---------- */
@@ -625,7 +625,7 @@ async function phoneDlg(){SET=await api('/api/settings');const on=SET.phone_acce
  <div class="row" style="margin-top:12px"><span class="grow"></span><button class="btn" onclick="dlgClose()">Done</button></div>`);
  $('#phOn').onchange=async e=>{await api('/api/settings',{phone_access:e.target.checked});phoneDlg()}}
 async function newPin(){await api('/api/settings',{new_pin:true});phoneDlg()}
-const PHONE_APP_URL='https://1bmohanrao.github.io/portfolio-returns/';
+const PHONE_APP_URL='https://1bmohanrao.github.io/Portfolio-Returns/';
 async function copyToPhone(){const b=await api('/api/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));a.download=`returns-checker-data-${new Date().toLocaleDateString('en-CA')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),2000);toast('Saved to Downloads: now AirDrop it to your iPhone')}
 function fromPhone(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const r=await api('/api/import',JSON.parse(await f.text()));toast(`Brought in ${r.files} files from the iPhone`);dlgClose();location.reload()}catch(e){toast(e.message)}};i.click()}
 
