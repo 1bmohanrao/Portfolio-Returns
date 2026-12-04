@@ -265,6 +265,92 @@ def parse_statement(text):
     return tx, notes
 
 
+# ---------- bank SMS alerts (provisional credits, confirmed later by the statement) ----------
+SMS_FILE = DATA / "sms_alerts.txt"
+SMS_ICLOUD = Path.home() / "Library" / "Mobile Documents" / "iCloud~is~workflow~my~workflows" / "Documents" / "bank_sms.txt"
+SMS_SEP = re.compile(r"^\s*={3,}\s*(.*)$", re.M)
+SMS_AMT = re.compile(r"(?:INR|Rs\.?|₹)\s*([\d,]+(?:\.\d{1,2})?)", re.I)
+SMS_DATE2 = re.compile(r"(?<!\d)(\d{1,2})([A-Za-z]{3})(\d{2,4})(?![\dA-Za-z])")
+
+
+def _sms_blocks(text):
+    """The alerts file: each message starts with a line '=== <date received> | <sender>' (written by the iPhone
+    Shortcut). Without those lines, messages are taken one per blank-line-separated block."""
+    text = (text or "").replace("\r", "")
+    parts = SMS_SEP.split(text)
+    if len(parts) > 1:
+        return [(parts[k].strip(), parts[k + 1].strip()) for k in range(1, len(parts) - 1, 2) if parts[k + 1].strip()]
+    return [("", b.strip()) for b in re.split(r"\n\s*\n", text) if b.strip()]
+
+
+def parse_sms(text, today=None):
+    """Credit (and debit) alerts from bank SMSes or alert emails -> transactions like a statement's."""
+    out = []
+    for head, msg in _sms_blocks(text):
+        one = re.sub(r"\s+", " ", msg)
+        up = one.upper()
+        if re.search(r"\bOTP\b|ONE TIME PASSWORD|WILL BE DEBITED|DUE ON|REQUEST", up):
+            continue
+        cr = re.search(r"CREDITED|DEPOSITED|RECEIVED|\bCR\b|CREDIT OF", up)
+        dr = re.search(r"DEBITED|WITHDRAWN|SPENT|\bDR\b|DEBIT OF|PAID", up)
+        if not cr and not dr:
+            continue
+        typ = "CR" if cr and (not dr or cr.start() < dr.start()) else "DR"
+        m = SMS_AMT.search(one)
+        if not m:
+            continue
+        try:
+            amt = float(m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        dt, _ = parse_date(one)
+        if not dt:
+            m2 = SMS_DATE2.search(one)
+            if m2 and m2.group(2)[:3].upper() in MON:
+                y = int(m2.group(3)); y += 2000 if y < 100 else 0
+                try:
+                    dt = date(y, MON[m2.group(2)[:3].upper()], int(m2.group(1)))
+                except ValueError:
+                    dt = None
+        if not dt and head:
+            dt, _ = parse_date(head)
+        if not dt or (today and dt > today + timedelta(days=1)):
+            continue
+        bank = next((name for key, name in BANKS + [("SBI", "SBI"), ("ICICI", "ICICI")] if key in (head + " " + up).upper()), None)
+        out.append({"date": dt, "narration": one, "amount": amt, "type": typ, "balance": None, "sure": True,
+                    "bank": bank or "Bank", "sms": True})
+    return out
+
+
+def sms_text():
+    """All alerts kept by the app, after taking in any new ones the iPhone Shortcut saved to iCloud Drive (Mac only)."""
+    have = SMS_FILE.read_text() if SMS_FILE.exists() else ""
+    try:
+        if SMS_ICLOUD.exists():
+            add_sms(SMS_ICLOUD.read_text())
+            have = SMS_FILE.read_text() if SMS_FILE.exists() else ""
+    except OSError:
+        pass
+    return have
+
+
+def add_sms(text):
+    """Keep new alerts (each message once). Returns how many were new and how many are credits."""
+    have = SMS_FILE.read_text() if SMS_FILE.exists() else ""
+    known = {re.sub(r"\s+", " ", m) for _, m in _sms_blocks(have)}
+    new = []
+    for head, m in _sms_blocks(text):
+        k = re.sub(r"\s+", " ", m)
+        if k not in known and parse_sms(f"=== {head}\n{m}\n"):      # keep only credit / debit alerts (no OTPs etc.)
+            known.add(k); new.append(f"=== {head}\n{m}\n")
+    if new:
+        DATA.mkdir(parents=True, exist_ok=True)
+        with open(SMS_FILE, "a") as f:
+            f.write(("" if not have or have.endswith("\n") else "\n") + "".join(new))
+    return {"new": len(new), "credits": len([t for t in parse_sms("".join(new)) if t["type"] == "CR"]),
+            "total": len(_sms_blocks(SMS_FILE.read_text())) if SMS_FILE.exists() else 0}
+
+
 # ---------- expected payments ----------
 def load_expected():
     out = {}
@@ -456,7 +542,7 @@ def remove_statement(sid=None):
     return list_statements()
 
 
-def reconcile(text, today=None):
+def reconcile(text, today=None, sms=None):
     today = today or date.today()
     data = load_holdings()
     H = data["holdings"]
@@ -483,6 +569,23 @@ def reconcile(text, today=None):
             t_notes.append(f"{len(t_tx) - len(new)} transactions already in another {bank} statement were counted once.")
         tx += new
         notes += t_notes
+    # bank SMS alerts: only for days after the statements end (the statement is the final record)
+    n_sms = 0
+    if sms:
+        last = {}
+        for bk, lo, hi in cover:
+            last[bk] = max(last.get(bk, hi), hi)
+        upto = max(last.values()) if last else None
+        for x in parse_sms(sms, today):
+            end = last.get(x["bank"], upto)
+            if end and x["date"] <= end:
+                continue
+            key = (x["bank"], x["date"], x["amount"], x["type"])
+            if key in seen_tx:
+                continue
+            seen_tx.add(key); tx.append(x); n_sms += 1
+        if n_sms:
+            notes.append(f"Bank SMS alerts: {n_sms} transaction(s) after the statements end were included (to be confirmed by the next statement).")
     if not tx:
         return {"error": "No transactions found. Paste the statement including the date and amount columns."}
     for i, t in enumerate(tx):
@@ -558,7 +661,7 @@ def reconcile(text, today=None):
                      "due": e["due"].isoformat(), "expected": e["amount"], "principal": e["principal"], "basis": e["basis"],
                      "status": status, "got_date": c["date"].isoformat() if c else None, "got": c["amount"] if c else None,
                      "narration": c["narration"] if c else None, "grace_end": grace_end.isoformat(),
-                     "bank": c["bank"] if c else None, "note": note})
+                     "bank": c["bank"] if c else None, "note": note, "via_sms": bool(c and c.get("sms"))})
 
     fi = [h for h in H if h["category"] in FIXED]
     eq = [h for h in H if h["category"] in ("stock", "etf", "reit", "invit") and h.get("status") != "closed"]

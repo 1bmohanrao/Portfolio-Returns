@@ -93,10 +93,12 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
     if path == "/api/check":
         texts = b.get("texts") or [b.get("text", "")]
         engine.store_statements(texts)            # statements loaded on earlier days still count
-        res = engine.reconcile(engine.statement_texts() or texts)
+        res = engine.reconcile(engine.statement_texts() or texts, sms=engine.sms_text())
         res["on_file"] = engine.list_statements()
         LAST.clear(); LAST.update(res)
         return res
+    if path == "/api/sms":
+        return engine.add_sms(b.get("text", ""))
     if path == "/api/tax_split":
         return tax.save_split(b["id"], b.get("split"))
     if path == "/api/statements/remove":

@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612041323"></script>
+<script src="phone.js?v=202612041336"></script>
 </head>
 <body>
 
@@ -305,11 +305,12 @@ function payments(){
  <div class="seg">${[['problems','Problems'],['upcoming','Coming'],['received','Received']].map(([k,t])=>`<button class="${payView===k?'on':''}" onclick="payView='${k}';payments()">${t} ${groups[k].length}</button>`).join('')}</div>
  <div class="list">${L.length?L.slice(0,120).map(r=>{const s=ST[r.status]||['n',r.status];const h=r.hid&&D.inv.find(x=>x.id===r.hid);
   return `<div class="item ${h?'tap':''}" ${h?`onclick="detail('${r.hid}')"`:''}><span class="edge e-${s[0]==='b'?'n':s[0]}"></span><div class="main"><div class="t">${esc(r.name)}</div><div class="m">${payView==='upcoming'?'due ':''}${fdl(r.due)}${r.status==='amount_differs'?' · expected '+inr(r.expected):''}${r.status==='missing'&&r.basis?' · '+esc(r.basis):''}</div></div>
-  <div class="r"><b>${inr(r.got??r.expected)}</b><span class="tag t-${s[0]}">${s[1]}</span></div></div>`}).join(''):`<div class="empty">${payView==='problems'?'✅ No problems. Every expected payment arrived.':'Nothing here.'}</div>`}</div>
+  <div class="r"><b>${inr(r.got??r.expected)}</b><span class="tag t-${s[0]}">${s[1]}${r.via_sms?' · SMS':''}</span></div></div>`}).join(''):`<div class="empty">${payView==='problems'?'✅ No problems. Every expected payment arrived.':'Nothing here.'}</div>`}</div>
  <h2 class="sec">Statements in the app</h2>
  <div class="list">${(C.on_file||[]).map(s=>`<div class="item"><div class="ic" style="background:#f0f2f6">🏦</div><div class="main"><div class="t">${esc(s.bank)}</div><div class="m">${fd(s.from)} – ${fd(s.to)} · ${s.n} entries</div></div></div>`).join('')||'<div class="empty">No statements yet.</div>'}</div>
- <button class="btn" onclick="addStatement()">Add a bank statement (PDF)</button>
- <div class="ft">Add your latest statement each month. Earlier ones stay in the app, so only the new months are needed.</div>`}
+ <button class="btn" onclick="addSms()">Update from bank SMS</button>
+ <button class="btn sec" onclick="addStatement()">Add a bank statement (PDF)</button>
+ <div class="ft">Payments marked SMS come from your bank's alerts and are confirmed when you add the statement. Add your latest statement each month. Earlier ones stay in the app, so only the new months are needed.</div>`}
 
 let PDFJS=null;
 async function pdfToText(data){
@@ -335,6 +336,14 @@ async function addStatement(){
   const r=await api('/api/check',{texts});if(r.error)throw new Error(r.error);
   await load();render();payView='problems';go('pay');
   dlg(`<div class="shead"><h2>✓ Statement added</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${(r.notes||[]).map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</div><button class="btn" onclick="dlgClose()">See payments</button>`);
+ }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
+
+async function addSms(){
+ const fs=await pick('.txt',false);if(!fs.length)return;
+ dlg(`<div class="shead"><h2>Reading bank SMS…</h2></div><div class="loading">Matching the alerts with your expected payments.</div>`);
+ try{const r=await api('/api/sms',{text:await fs[0].text()});await load();render();
+  const n=(D.C.rows||[]).filter(x=>x.via_sms).length;
+  dlg(`<div class="shead"><h2>✓ Bank SMS updated</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card"><p style="margin:0">${r.new} new alert${r.new===1?'':'s'} (${r.credits} credit${r.credits===1?'':'s'}). ${n} payment${n===1?' is':'s are'} now ticked from SMS.</p><p class="muted">They are confirmed when you add next month's statement.</p></div><button class="btn" onclick="dlgClose();payView='received';go('pay')">See payments</button>`)
  }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
 
 /* ---------- Risk & plan ---------- */
@@ -379,6 +388,7 @@ function more(){
  <div class="list">
   <div class="item tap" onclick="phoneImport()"><div class="ic" style="background:#e4effc">⬇️</div><div class="main"><div class="t">Bring in data from the Mac</div><div class="m">the file from "Copy data to iPhone"</div></div><span class="chev">›</span></div>
   <div class="item tap" onclick="phoneExport()"><div class="ic" style="background:#e4effc">⬆️</div><div class="main"><div class="t">Save a copy of the data</div><div class="m">backup, or to take it back to the Mac</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="addSms()"><div class="ic" style="background:#e4effc">💬</div><div class="main"><div class="t">Update from bank SMS</div><div class="m">the bank_sms file in iCloud Drive → Shortcuts</div></div><span class="chev">›</span></div>
   <div class="item tap" onclick="addStatement()"><div class="ic" style="background:#e4effc">🏦</div><div class="main"><div class="t">Add a bank statement</div><div class="m">PDF from SBI or ICICI</div></div><span class="chev">›</span></div></div>
  <h2 class="sec">All reports</h2>
  <div class="list">${[['check','Check my returns (full table)'],['portfolio','My portfolio: edit holdings'],['perf','How investments are doing'],['irr','IRR details'],['cash','Risk & reinvest (all tables)'],['tax','Tax'],['runs','Past checks']].map(([k,t])=>`<div class="item tap" onclick="location.href='full.html#${k}'"><div class="main"><div class="t" style="font-weight:500">${t}</div></div><span class="chev">›</span></div>`).join('')}</div>
