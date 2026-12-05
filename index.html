@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612041729"></script>
+<script src="phone.js?v=202612050453"></script>
 </head>
 <body>
 
@@ -308,7 +308,8 @@ function payments(){
   <div class="r"><b>${inr(r.got??r.expected)}</b><span class="tag t-${s[0]}">${s[1]}${r.via_sms?' · SMS':''}</span></div></div>`}).join(''):`<div class="empty">${payView==='problems'?'✅ No problems. Every expected payment arrived.':'Nothing here.'}</div>`}</div>
  <h2 class="sec">Statements in the app</h2>
  <div class="list">${(C.on_file||[]).map(s=>`<div class="item"><div class="ic" style="background:#f0f2f6">🏦</div><div class="main"><div class="t">${esc(s.bank)}</div><div class="m">${fd(s.from)} – ${fd(s.to)} · ${s.n} entries</div></div></div>`).join('')||'<div class="empty">No statements yet.</div>'}</div>
- <button class="btn" onclick="addSms()">Update from bank SMS</button>
+ <button class="btn" onclick="pasteSms()">Paste a bank SMS</button>
+ <button class="btn sec" onclick="addSms()">Update from the bank SMS file</button>
  <button class="btn sec" onclick="smsHelp()">How to set up bank SMS</button>
  <button class="btn sec" onclick="addStatement()">Add a bank statement (PDF)</button>
  <div class="ft">Payments marked SMS come from your bank's alerts and are confirmed when you add the statement. Add your latest statement each month. Earlier ones stay in the app, so only the new months are needed.</div>`}
@@ -339,6 +340,16 @@ async function addStatement(){
   dlg(`<div class="shead"><h2>✓ Statement added</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${(r.notes||[]).map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</div><button class="btn" onclick="dlgClose()">See payments</button>`);
  }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
 
+function pasteSms(){dlg(`<div class="shead"><h2>Paste bank SMS</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <p class="muted" style="margin:0 4px 8px">In Messages, press and hold the bank's SMS → Copy. Then tap the box below → Paste. You can paste several, with an empty line between them.</p>
+ <textarea id="smsBox" style="width:100%;min-height:160px;border:0;border-radius:12px;padding:12px;font:15px -apple-system,sans-serif" placeholder="Paste the SMS here"></textarea>
+ <button class="btn" onclick="savePasted()">Add these payments</button>`);setTimeout(()=>$('#smsBox').focus(),300)}
+async function savePasted(){const t=$('#smsBox').value.trim();if(!t){toast('Paste an SMS first');return}
+ const now=new Date().toISOString().slice(0,10);
+ const text=t.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>`=== ${now} | pasted\n${b}\n`).join('');
+ try{const r=await api('/api/sms',{text});await load();render();
+  dlg(`<div class="shead"><h2>${r.new?'✓ Added':'Nothing new'}</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${r.new?`${r.new} SMS added (${r.credits} credit${r.credits===1?'':'s'}).`:'These SMSes were already in the app, or they are not credit/debit alerts.'}</div><button class="btn" onclick="dlgClose();payView='received';go('pay')">See payments</button>`)
+ }catch(e){toast(e.message)}}
 function smsHelp(){dlg(`<div class="shead"><h2>Set up bank SMS</h2><button class="x" onclick="dlgClose()">✕</button></div>
  <div class="card"><b>1. Save the bank's SMS sender as a contact</b><p class="muted" style="margin:4px 0 0">When a bank SMS arrives, open it, tap the sender at the top (for example AX-SBIINB or VM-ICICIT) → Info → Create New Contact. Name it "SBI Alerts" or "ICICI Alerts". If the bank uses other senders too (AX-, VM-, JD-…), add each as another number on the same contact.</p></div>
  <div class="card"><b>2. Make the automation</b><p class="muted" style="margin:4px 0 0">Shortcuts → Automation → + → Message. Sender: pick your bank contacts. Message Contains: <b>credited</b>. Choose Run Immediately and switch off Notify When Run → Next → New Blank Automation.</p></div>
