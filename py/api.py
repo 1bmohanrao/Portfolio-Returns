@@ -7,7 +7,7 @@ import engine, irr, tax, risk
 
 LAST = {}            # last check result, kept until saved
 PHONE = False        # True when running inside the iPhone app
-BUNDLE_SKIP = ("backups/", "cache/upstox")
+BUNDLE_SKIP = ("backups/", "cache/upstox", "deals_seen")
 
 
 class NotFound(Exception):
@@ -88,6 +88,18 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
             return [r[:3] for r in rows]
         if path == "/api/export":
             return export_bundle()
+        if path == "/api/deals":
+            d = engine.load_json(engine.DATA / "deals_live.json", {}) or {}
+            from pathlib import Path as _P
+            d["alerts_on"] = (_P.home() / "Library/LaunchAgents/com.returnschecker.deals.plist").exists() and not PHONE
+            d["can_refresh"] = local and not PHONE
+            if local and not PHONE:
+                import deals
+                c = deals.cfg()
+                d["ntfy_topic"] = c["deal_ntfy_topic"]
+                d["email"] = c["deal_email_to"]
+                d["email_ready"] = bool(c["deal_email_to"] and deals._keychain_password(c["deal_email_to"]))
+            return d
         raise NotFound(path)
 
     if path == "/api/check":
@@ -129,4 +141,24 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
         return {"ok": True}
     if path == "/api/import":
         return import_bundle(b)
+    if path == "/api/deals/refresh":
+        if PHONE:
+            raise ValueError("Deals are read by the Mac. Open the app on the Mac, or wait for its next check.")
+        import deals
+        return deals.check(alert=False)
+    if path == "/api/deals/alerts":
+        if not local or PHONE:
+            raise ValueError("Only the Mac can switch deal alerts on or off.")
+        import deals
+        deals.install() if b.get("on") else deals.uninstall()
+        return {"ok": True}
+    if path in ("/api/deals/push", "/api/deals/email", "/api/deals/test"):
+        if not local or PHONE:
+            raise ValueError("Set up alerts in the app on the Mac.")
+        import deals
+        if path == "/api/deals/push":
+            return {"topic": deals.set_ntfy(bool(b.get("on")))}
+        if path == "/api/deals/email":
+            return deals.save_email_setup(b.get("email"), b.get("app_password"))
+        return deals.test_alert()
     raise NotFound(path)

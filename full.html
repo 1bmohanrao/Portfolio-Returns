@@ -91,7 +91,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612050453"></script>
+<script src="phone.js?v=202612071403"></script>
 </head>
 <body>
 <header>
@@ -106,6 +106,7 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
     <button data-t="cash">⑤ Risk & reinvest</button>
     <button data-t="tax">⑥ Tax</button>
     <button data-t="runs">⑦ Past checks</button>
+    <button data-t="deals" id="dealsTab">⑧ New deals</button>
   </nav>
 </header>
 <main>
@@ -268,6 +269,28 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
   <p class="muted" style="padding:0 6px">These are the figures for your return, worked out from your bank statements and portfolio. Rules as understood in Dec 2026; please confirm with your CA before filing, and match the TDS with Form 26AS / AIS.</p>
 </section>
 
+<!-- ============ DEALS ============ -->
+<section id="t-deals" class="hidden">
+  <div class="card"><div class="row"><h2 class="grow">Deals for idle money</h2>
+    <span class="muted" id="dlWhen"></span>
+    <button class="btn sec small" id="dlRefresh" onclick="refreshDeals()">Check now</button>
+    <button class="btn sec small" id="dlAlerts" onclick="toggleDealAlerts()"></button></div>
+    <p class="muted" id="dlCrit"></p>
+    <div class="tiles" id="dlTiles"></div></div>
+  <div class="card"><h2>Short deals: rated A or better, about 90 days or less</h2><table id="dlShort"></table></div>
+  <div class="card" id="dlLiqCard"><h2>Longer secured bonds you can sell anytime</h2>
+    <p class="muted">Not short, but rated A or better, secured, and the platform buys them back on request, so money can come out early (at the market price, which can be a little lower).</p>
+    <table id="dlLiq"></table></div>
+  <div class="card" id="dlWhere"><h2>Where alerts go</h2>
+    <div class="row" style="margin-bottom:10px"><b style="min-width:130px">💻 This Mac</b><span class="muted grow">A notification with a sound, while alerts are on.</span></div>
+    <div class="row" style="margin-bottom:10px"><b style="min-width:130px">📱 iPhone</b><span class="muted grow" id="dlPushTxt"></span><button class="btn sec small" id="dlPushBtn" onclick="togglePush()"></button></div>
+    <div class="row" style="margin-bottom:6px"><b style="min-width:130px">✉️ Gmail</b><input id="dlMail" placeholder="you@gmail.com" style="width:220px"><input id="dlPw" type="password" placeholder="16-letter app password" style="width:200px" autocomplete="off"><button class="btn sec small" onclick="saveMail()">Save</button><span class="muted" id="dlMailTxt"></span></div>
+    <p class="muted" style="margin:0 0 10px 130px">Gmail needs an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">app password</a> (Google account → Security → 2-Step Verification must be on → App passwords → name it "Returns Checker"). It is kept in the Mac's Keychain, not in any file. Alerts are emailed from your Gmail to itself.</p>
+    <button class="btn small" onclick="testAlert()">Send a test alert</button> <span class="muted" id="dlTestTxt"></span></div>
+  <div class="card"><h2>What each platform shows</h2><table id="dlStat"></table>
+    <p class="muted">Read only, from what each site shows without logging in. Nothing is bought from here. Open the deal on the platform and read its offer document before investing. The rating is the agency's; deals without one are treated as BBB, like the rest of the app.</p></div>
+</section>
+
 <!-- ============ RUNS ============ -->
 <section id="t-runs" class="hidden">
   <div class="card"><h2>Past checks</h2><table id="runT"></table>
@@ -291,7 +314,43 @@ async function api(p,body){return await PHONE_API(p,body)}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3500)}
 function tog(h){h.classList.toggle('open');h.nextElementSibling.classList.toggle('hidden')}
 $$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+b.dataset.t));
-  if(b.dataset.t==='portfolio')loadPortfolio(); if(b.dataset.t==='perf')loadPerf(false); if(b.dataset.t==='runs')loadRuns(); if(b.dataset.t==='irr')loadIrr(); if(b.dataset.t==='cash')loadCash(); if(b.dataset.t==='tax')loadTax();});
+  if(b.dataset.t==='portfolio')loadPortfolio(); if(b.dataset.t==='perf')loadPerf(false); if(b.dataset.t==='runs')loadRuns(); if(b.dataset.t==='irr')loadIrr(); if(b.dataset.t==='cash')loadCash(); if(b.dataset.t==='tax')loadTax(); if(b.dataset.t==='deals')loadDeals();});
+
+
+/* ---------- new deals ---------- */
+let DL=null;
+const daysTxt=d=>d==null?'–':d<=120?d+' days':Math.round(d/30.4)+' months';
+function dealRows(L){if(!L.length)return '<tr><td class="muted">None right now. The Mac checks every 30 minutes and tells you when one appears.</td></tr>';
+ return '<tr><th>Platform</th><th>Issuer</th><th>Rating</th><th class="num">Yield</th><th class="num">Money back in</th><th>Secured</th><th class="num">Min.</th><th></th></tr>'+
+ L.map(d=>`<tr><td>${esc(d.platform)}</td><td>${d.new?'<span class="pill p-received">NEW</span> ':''}${esc(d.name)}<div class="muted" style="font-size:12px">${esc(d.kind||'')}${d.maturity?' · matures '+esc(d.maturity):''}${d.tenure&&d.platform==='Digifinn'?' · '+esc(d.tenure)+' (to put/call or maturity)':''}</div></td>
+ <td>${esc(d.notch)}${d.rating_assumed?' <span class="tag">assumed</span>':d.rated_by?' <span class="tag">'+esc(d.rated_by)+'</span>':''}</td><td class="num">${d.yield!=null?d.yield+'%':'–'}</td><td class="num">${daysTxt(d.days)}</td>
+ <td>${d.secured?'Yes':'No'}${d.sell_anytime?' · sell anytime':''}</td><td class="num">${typeof d.min_invest==='number'?'₹'+inr(d.min_invest):esc(d.min_invest||'–')}</td>
+ <td><a class="btn small" style="text-decoration:none" href="${esc(d.url)}" target="_blank" rel="noopener">Open ↗</a></td></tr>`).join('')}
+async function loadDeals(){DL=await api('/api/deals');drawDeals();drawWhere()}
+function drawWhere(){const D=DL||{};$('#dlWhere').classList.toggle('hidden',!D.can_refresh);
+ $('#dlPushTxt').innerHTML=D.ntfy_topic?`On. One-time: install the free <b>ntfy</b> app from the App Store, tap +, and subscribe to <b style="user-select:all">${esc(D.ntfy_topic)}</b> (server ntfy.sh). Keep the name private: anyone with it can read the alerts.`:'Off. Turn on to get a push notification on the iPhone through the free ntfy app.';
+ $('#dlPushBtn').textContent=D.ntfy_topic?'Turn off':'Turn on';
+ if(document.activeElement!==$('#dlMail'))$('#dlMail').value=D.email||'';
+ $('#dlMailTxt').textContent=D.email_ready?'✓ ready':D.email?'add the app password':''}
+async function togglePush(){try{await api('/api/deals/push',{on:!DL.ntfy_topic});await loadDeals()}catch(e){toast(e.message)}}
+async function saveMail(){try{const r=await api('/api/deals/email',{email:$('#dlMail').value,app_password:$('#dlPw').value});$('#dlPw').value='';await loadDeals();toast(r.email_ready?'Gmail alerts ready':'Saved. Add the app password to finish.')}catch(e){toast(e.message)}}
+async function testAlert(){$('#dlTestTxt').textContent='Sending…';try{const r=await api('/api/deals/test',{});$('#dlTestTxt').textContent='Mac: '+r.mac+' · iPhone: '+r.iphone+' · Gmail: '+r.gmail}catch(e){$('#dlTestTxt').textContent=e.message}}
+
+function drawDeals(){const D=DL||{},L=D.deals||[],c=D.criteria||{};
+ $('#dlWhen').textContent=D.checked_at?'Last checked '+new Date(D.checked_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not checked yet';
+ $('#dlRefresh').classList.toggle('hidden',!D.can_refresh);
+ $('#dlAlerts').classList.toggle('hidden',!D.can_refresh);
+ $('#dlAlerts').textContent=D.alerts_on?'🔔 Alerts on (turn off)':'🔕 Turn on alerts';
+ $('#dlCrit').textContent=`Suitable = rated ${c.deal_min_rating||'A'} or better and money back within ${c.deal_max_days||95} days (to maturity, or to the date you can put it back). `+(D.alerts_on?'The Mac checks every 30 minutes and shows a notification only when a new suitable short deal appears.':'Alerts are off: turn them on so the Mac checks every 30 minutes.');
+ const S=L.filter(d=>d.fit==='short'),Q=L.filter(d=>d.fit==='liquid');
+ $('#dlTiles').innerHTML=`<div class="tile"><b>Short deals now</b><div class="big">${S.length}</div><span class="muted">${S.filter(d=>d.new).length} new in the last 2 days</span></div>
+ <div class="tile"><b>Sell-anytime secured</b><div class="big">${Q.length}</div><span class="muted">longer, A or better</span></div>
+ <div class="tile"><b>Deals read</b><div class="big">${(D.counts||{}).read??'–'}</div><span class="muted">across the platforms below</span></div>`;
+ $('#dlShort').innerHTML=dealRows(S);$('#dlLiq').innerHTML=dealRows(Q);$('#dlLiqCard').classList.toggle('hidden',c.deal_show_liquid===false);
+ const st=D.status||{};$('#dlStat').innerHTML='<tr><th>Platform</th><th>Last read</th><th>What is visible without login</th></tr>'+Object.entries(st).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok===true?'<span class="pill p-received">'+v.count+' deals</span>':v.ok===false?'<span class="pill p-missing">Failed</span> <span class="muted">'+esc(v.error)+'</span>':'<span class="pill p-none">Not read</span>'}</td><td class="muted">${esc(v.coverage)}</td></tr>`).join('')}
+async function refreshDeals(){const b=$('#dlRefresh');b.disabled=true;b.innerHTML='<span class="spin"></span> Checking…';try{await api('/api/deals/refresh',{});await loadDeals();toast('Deals checked')}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Check now'}}
+async function toggleDealAlerts(){try{await api('/api/deals/alerts',{on:!DL.alerts_on});await loadDeals();toast(DL.alerts_on?'Alerts on: checking every 30 minutes':'Alerts off')}catch(e){toast(e.message)}}
+if(location.hash==='#deals')setTimeout(()=>$('#dealsTab').click(),0);
 
 /* ---------- paste boxes ---------- */
 let nBox=0;
