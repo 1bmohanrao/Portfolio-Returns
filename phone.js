@@ -1,6 +1,7 @@
 // iPhone app: runs the checker's own Python engine inside Safari (Pyodide), with the data kept on this phone only.
 (function(){
-const VERSION = '202612071408';
+const VERSION = '202612071410';
+window.APP_VERSION = VERSION;
 const PYFILES = ['engine.py','irr.py','tax.py','risk.py','api.py','prices.py'];
 const boot = document.createElement('div');
 boot.id = 'boot';

@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612071408"></script>
+<script src="phone.js?v=202612071410"></script>
 </head>
 <body>
 
@@ -416,8 +416,8 @@ function more(){
   <div class="item tap" onclick="addSms()"><div class="ic" style="background:#e4effc">💬</div><div class="main"><div class="t">Update from bank SMS</div><div class="m">the bank_sms file in iCloud Drive → Shortcuts</div></div><span class="chev">›</span></div>
   <div class="item tap" onclick="addStatement()"><div class="ic" style="background:#e4effc">🏦</div><div class="main"><div class="t">Add a bank statement</div><div class="m">PDF from SBI or ICICI</div></div><span class="chev">›</span></div></div>
  <h2 class="sec">All reports</h2>
- <div class="list">${[['check','Check my returns (full table)'],['portfolio','My portfolio: edit holdings'],['perf','How investments are doing'],['irr','IRR details'],['cash','Risk & reinvest (all tables)'],['tax','Tax'],['runs','Past checks']].map(([k,t])=>`<div class="item tap" onclick="location.href='full.html#${k}'"><div class="main"><div class="t" style="font-weight:500">${t}</div></div><span class="chev">›</span></div>`).join('')}</div>
- <div class="ft">Your data is kept only on this iPhone. Nothing is sent anywhere.<br>This app only reads and reports: it never buys, sells or invests.</div>`}
+ <div class="list">${[['check','Check my returns (full table)'],['portfolio','My portfolio: edit holdings'],['perf','How investments are doing'],['irr','IRR details'],['cash','Risk & reinvest (all tables)'],['tax','Tax'],['runs','Past checks'],['deals','New deals for idle money (full list)']].map(([k,t])=>`<div class="item tap" onclick="location.href='full.html#${k}'"><div class="main"><div class="t" style="font-weight:500">${t}</div></div><span class="chev">›</span></div>`).join('')}</div>
+ <div class="ft">Your data is kept only on this iPhone. Nothing is sent anywhere.<br>This app only reads and reports: it never buys, sells or invests.<br>Version ${window.APP_VERSION||''}</div>`}
 
 /* ---------- navigation ---------- */
 const DRAW={home,inv:invest,pay:payments,plan,more};let cur='home';
