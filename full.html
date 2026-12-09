@@ -91,7 +91,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612071410"></script>
+<script src="phone.js?v=202612091232"></script>
 </head>
 <body>
 <header>
@@ -278,8 +278,8 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
     <p class="muted" id="dlCrit"></p>
     <div class="tiles" id="dlTiles"></div></div>
   <div class="card"><h2>Short deals: rated A or better, about 90 days or less</h2><table id="dlShort"></table></div>
-  <div class="card" id="dlLiqCard"><h2>Longer secured bonds you can sell anytime</h2>
-    <p class="muted">Not short, but rated A or better, secured, and the platform buys them back on request, so money can come out early (at the market price, which can be a little lower).</p>
+  <div class="card" id="dlLiqCard"><h2>Exceptional longer bonds: A+ or better, 12%+, secured, sell anytime</h2>
+    <p class="muted">Shown only when one appears. Not short, but highly rated, high-paying and secured, and the platform buys them back on request, so money can come out early (at the market price, which can be a little lower).</p>
     <table id="dlLiq"></table></div>
   <div class="card" id="dlWhere"><h2>Where alerts go</h2>
     <div class="row" style="margin-bottom:10px"><b style="min-width:130px">💻 This Mac</b><span class="muted grow">A notification with a sound, while alerts are on.</span></div>
@@ -318,6 +318,9 @@ $$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.class
 
 
 /* ---------- new deals ---------- */
+async function freshDeals(X){X=X||{};try{const r=await fetch('deals/latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return X;const j=await r.json();
+ if(j&&j.checked_at&&(!X.checked_at||j.checked_at>X.checked_at))return {...X,...j,can_refresh:X.can_refresh,alerts_on:X.alerts_on,ntfy_topic:X.ntfy_topic,email:X.email,email_ready:X.email_ready};}catch(e){}return X}
+
 let DL=null;
 const daysTxt=d=>d==null?'–':d<=120?d+' days':Math.round(d/30.4)+' months';
 function dealRows(L){if(!L.length)return '<tr><td class="muted">None right now. The Mac checks every 30 minutes and tells you when one appears.</td></tr>';
@@ -326,7 +329,7 @@ function dealRows(L){if(!L.length)return '<tr><td class="muted">None right now. 
  <td>${esc(d.notch)}${d.rating_assumed?' <span class="tag">assumed</span>':d.rated_by?' <span class="tag">'+esc(d.rated_by)+'</span>':''}</td><td class="num">${d.yield!=null?d.yield+'%':'–'}</td><td class="num">${daysTxt(d.days)}</td>
  <td>${d.secured?'Yes':'No'}${d.sell_anytime?' · sell anytime':''}</td><td class="num">${typeof d.min_invest==='number'?'₹'+inr(d.min_invest):esc(d.min_invest||'–')}</td>
  <td><a class="btn small" style="text-decoration:none" href="${esc(d.url)}" target="_blank" rel="noopener">Open ↗</a></td></tr>`).join('')}
-async function loadDeals(){DL=await api('/api/deals');drawDeals();drawWhere()}
+async function loadDeals(){DL=await api('/api/deals');if(!DL.can_refresh)DL=await freshDeals(DL);drawDeals();drawWhere()}
 function drawWhere(){const D=DL||{};$('#dlWhere').classList.toggle('hidden',!D.can_refresh);
  $('#dlPushTxt').innerHTML=D.ntfy_topic?`On. One-time: install the free <b>ntfy</b> app from the App Store, tap +, and subscribe to <b style="user-select:all">${esc(D.ntfy_topic)}</b> (server ntfy.sh). Keep the name private: anyone with it can read the alerts.`:'Off. Turn on to get a push notification on the iPhone through the free ntfy app.';
  $('#dlPushBtn').textContent=D.ntfy_topic?'Turn off':'Turn on';
@@ -344,9 +347,9 @@ function drawDeals(){const D=DL||{},L=D.deals||[],c=D.criteria||{};
  $('#dlCrit').textContent=`Suitable = rated ${c.deal_min_rating||'A'} or better and money back within ${c.deal_max_days||95} days (to maturity, or to the date you can put it back). `+(D.alerts_on?'The Mac checks every 30 minutes and shows a notification only when a new suitable short deal appears.':'Alerts are off: turn them on so the Mac checks every 30 minutes.');
  const S=L.filter(d=>d.fit==='short'),Q=L.filter(d=>d.fit==='liquid');
  $('#dlTiles').innerHTML=`<div class="tile"><b>Short deals now</b><div class="big">${S.length}</div><span class="muted">${S.filter(d=>d.new).length} new in the last 2 days</span></div>
- <div class="tile"><b>Sell-anytime secured</b><div class="big">${Q.length}</div><span class="muted">longer, A or better</span></div>
+ <div class="tile"><b>Exceptional longer deals</b><div class="big">${Q.length}</div><span class="muted">A+ or better, 12%+, sell anytime</span></div>
  <div class="tile"><b>Deals read</b><div class="big">${(D.counts||{}).read??'–'}</div><span class="muted">across the platforms below</span></div>`;
- $('#dlShort').innerHTML=dealRows(S);$('#dlLiq').innerHTML=dealRows(Q);$('#dlLiqCard').classList.toggle('hidden',c.deal_show_liquid===false);
+ $('#dlShort').innerHTML=dealRows(S);$('#dlLiq').innerHTML=dealRows(Q);$('#dlLiqCard').classList.toggle('hidden',c.deal_show_liquid===false||!Q.length);
  const st=D.status||{};$('#dlStat').innerHTML='<tr><th>Platform</th><th>Last read</th><th>What is visible without login</th></tr>'+Object.entries(st).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok===true?'<span class="pill p-received">'+v.count+' deals</span>':v.ok===false?'<span class="pill p-missing">Failed</span> <span class="muted">'+esc(v.error)+'</span>':'<span class="pill p-none">Not read</span>'}</td><td class="muted">${esc(v.coverage)}</td></tr>`).join('')}
 async function refreshDeals(){const b=$('#dlRefresh');b.disabled=true;b.innerHTML='<span class="spin"></span> Checking…';try{await api('/api/deals/refresh',{});await loadDeals();toast('Deals checked')}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Check now'}}
 async function toggleDealAlerts(){try{await api('/api/deals/alerts',{on:!DL.alerts_on});await loadDeals();toast(DL.alerts_on?'Alerts on: checking every 30 minutes':'Alerts off')}catch(e){toast(e.message)}}

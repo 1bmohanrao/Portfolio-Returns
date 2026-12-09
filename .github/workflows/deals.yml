@@ -1,0 +1,23 @@
+name: Daily deals
+on:
+  schedule:
+    - cron: "30 6 * * *"     # 12:00 noon IST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install certifi
+      - run: python tools/run_deals.py
+      - name: Save the list to the site
+        run: |
+          git config user.name "deals-bot"
+          git config user.email "deals-bot@users.noreply.github.com"
+          git add deals/
+          git diff --cached --quiet || (git commit -m "Deals $(date -u +%F)" && git push)

@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612071410"></script>
+<script src="phone.js?v=202612091232"></script>
 </head>
 <body>
 
@@ -175,7 +175,7 @@ async function load(){
   const tone=debt?(rk?rTone(rk.rating):rTone(h.rating)):'n';
   const worst=flags.some(f=>f[0]==='r')?'r':(flags.some(f=>f[0]==='a')||tone==='a')?'a':tone==='r'?'r':debt?'g':'n';
   return {...h,repaid,value,rating,rk,ir,pf,pays:ps,flags,tone,edge:worst,inPool:pool.has(h.id),debt,yieldPct:rk?.yield??(h.coupon?h.coupon*100:null)}});
- D={H,I,R,P,C,T,V,S,DL,inv:inv.filter(i=>!i.repaid),repaid:inv.filter(i=>i.repaid)};
+ D={H,I,R,P,C,T,V,S,DL:await freshDeals(DL),inv:inv.filter(i=>!i.repaid),repaid:inv.filter(i=>i.repaid)};
  const nProb=(C.rows||[]).filter(r=>r.status==='missing'||r.status==='amount_differs').length;
  const b=$('#payBadge');b.hidden=!nProb;b.textContent=nProb;
 }
@@ -364,13 +364,15 @@ async function addSms(){
  }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
 
 /* ---------- Risk & plan ---------- */
+async function freshDeals(X){X=X||{};try{const r=await fetch('deals/latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return X;const j=await r.json();
+ if(j&&j.checked_at&&(!X.checked_at||j.checked_at>X.checked_at))return {...X,...j,can_refresh:X.can_refresh,alerts_on:X.alerts_on,ntfy_topic:X.ntfy_topic,email:X.email,email_ready:X.email_ready};}catch(e){}return X}
 function dealsHTML(){const X=D.DL||{},L=X.deals||[],S=L.filter(d=>d.fit==='short'),Q=L.filter(d=>d.fit==='liquid');
  const when=X.checked_at?new Date(X.checked_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
  const row=d=>`<div class="item tap" onclick="window.open('${esc(d.url)}','_blank')"><span class="edge e-${rTone(d.notch)}"></span><div class="main"><div class="t">${d.new?'<span class="tag t-b">NEW</span>':''}${esc(d.name)}</div><div class="m">${esc(d.platform)} · ${d.days==null?'':d.days<=120?d.days+' days':Math.round(d.days/30.4)+' months'}${d.secured?' · secured':''}${d.sell_anytime?' · sell anytime':''}</div><div style="margin-top:4px"><span class="tag t-${rTone(d.notch)}">${esc(d.notch)}</span></div></div><div class="r"><b>${d.yield!=null?d.yield+'%':'—'}</b></div><span class="chev">›</span></div>`;
  return `<h2 class="sec">New deals for idle money <small>${when?'as of '+esc(when):'not read yet'}</small></h2>
  <div class="list">${S.map(row).join('')||`<div class="empty">No deal rated A or better with money back within ${(X.criteria||{}).deal_max_days||95} days right now. Your Mac checks every 30 minutes and sends an alert when one appears.</div>`}</div>
- ${Q.length?`<div class="grp"><b>Longer, secured, sell anytime</b><span>${Q.length}</span></div><div class="list">${Q.slice(0,8).map(row).join('')}</div>`:''}
- <p class="muted" style="margin:0 4px 10px">This list is as of your last copy of data from the Mac. Tap a deal to open it on the platform.</p>`}
+ ${Q.length?`<div class="grp"><b>Exceptional: A+ or better, 12%+, secured, sell anytime</b><span>${Q.length}</span></div><div class="list">${Q.slice(0,8).map(row).join('')}</div>`:''}
+ <p class="muted" style="margin:0 4px 10px">Refreshed every day at noon when the phone is online (otherwise from your last copy of data from the Mac). Tap a deal to open it on the platform.</p>`}
 function plan(){
  const R=D.R,rp=R.pool||{},tg=R.target||{},pl=R.plan||{},el=$('#s-plan');
  const ladder=['AAA','AA','A+','A','A-','BBB+','BBB','BBB-','BB'];
