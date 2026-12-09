@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-09T12:33",
+ "checked_at": "2026-12-09T18:04",
  "status": {
   "Digifinn": {
-   "ok": false,
-   "error": "HTTPError: HTTP Error 400: Bad Request",
+   "ok": true,
+   "count": 76,
    "coverage": "full list, no login needed"
   },
   "Wint Wealth": {
@@ -134,7 +134,7 @@
    "min_invest": 998.7324,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 907,
+   "left": 856,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A",
    "rating_assumed": false,
@@ -240,7 +240,7 @@
   }
  ],
  "counts": {
-  "read": 180,
+  "read": 256,
   "short": 7,
   "liquid": 2
  },
