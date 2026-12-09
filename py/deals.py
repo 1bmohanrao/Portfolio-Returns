@@ -14,7 +14,7 @@ What each platform shows without logging in (checked Dec 2026):
   Grip        the deals featured on its public pages (about 40 of 70+); the full list needs a login
   altGraaf    nothing: deals are shown only after login, so it is not read here
 """
-import json, re, ssl, subprocess, sys, time, urllib.request
+import json, re, ssl, subprocess, sys, time, urllib.error, urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -55,10 +55,15 @@ def _ctx():
         return ssl.create_default_context()
 
 
-def get(url, accept="text/html,application/json"):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Language": "en-IN,en;q=0.9"})
-    with urllib.request.urlopen(req, timeout=30, context=_ctx()) as r:
-        return r.read().decode("utf-8", "replace")
+def get(url, accept="text/html,application/json", extra=None):
+    h = {"User-Agent": UA, "Accept": accept, "Accept-Language": "en-IN,en;q=0.9"}
+    h.update(extra or {})
+    req = urllib.request.Request(url, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=30, context=_ctx()) as r:
+            return r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code}: {e.read()[:160].decode('utf-8', 'replace')}") from None
 
 
 def _days(d):
@@ -86,12 +91,13 @@ def _ymd_days(t):
 
 def fetch_digifinn():
     base = "https://prod-api.digifinn.com/retail/partner/api/v1/partner/public/bonds?limit=100"
-    j = json.loads(get(base, "application/json"))      # the site allows at most 100 a page
+    hdr = {"Origin": "https://app.digifinn.com", "Referer": "https://app.digifinn.com/"}
+    j = json.loads(get(base, "application/json, text/plain, */*", hdr))      # the site allows at most 100 a page
     rows = j.get("data", [])
     total = (j.get("meta") or {}).get("total_items") or 0
     while len(rows) < total:
         try:
-            more = json.loads(get(f"{base}&offset={len(rows)}", "application/json")).get("data") or []
+            more = json.loads(get(f"{base}&offset={len(rows)}", "application/json, text/plain, */*", hdr)).get("data") or []
         except Exception:
             break
         if not more or more[0].get("isin") == rows[0].get("isin"):

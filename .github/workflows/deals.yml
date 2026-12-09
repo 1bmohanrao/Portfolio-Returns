@@ -15,6 +15,8 @@ jobs:
           python-version: "3.12"
       - run: pip install certifi
       - run: python tools/run_deals.py
+        env:
+          TZ: Asia/Kolkata
       - name: Save the list to the site
         run: |
           git config user.name "deals-bot"
