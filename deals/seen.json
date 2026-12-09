@@ -1,0 +1,56 @@
+{
+ "wint:INE583D07620": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "U GRO Capital",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE101Q07BK8": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Muthoot MCred",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE342T07650": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Navi Finserv",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE403Q07FN3": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Kosamattam Finance Limited",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE918K07RD9": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Nuvama Wealth Finance Gold MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE918K07QT7": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Nuvama Wealth Finance MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE01YL07383": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Fibe (EarlySalary)",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "grip:3208": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "CAPRI GLOBAL CAPITAL LIMITED",
+  "platform": "Grip",
+  "fit": "short"
+ },
+ "grip:3229": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Paisalo",
+  "platform": "Grip",
+  "fit": "short"
+ }
+}
