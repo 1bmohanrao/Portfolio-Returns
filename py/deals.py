@@ -220,7 +220,7 @@ def fetch_grip():
 FETCHERS = {"Digifinn": fetch_digifinn, "Wint Wealth": fetch_wint, "Grip": fetch_grip}
 COVERAGE = {"Digifinn": "full list, no login needed", "Wint Wealth": "full list, no login needed",
             "Grip": "only the deals Grip features publicly (about half); the rest need a login",
-            "altGraaf": "needs a login: deals are not shown to visitors"}
+            "altGraaf": "not readable: deals appear only after an OTP login. Turn on new-deal notifications in the altGraaf app instead"}
 
 
 def _f(x):
