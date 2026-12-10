@@ -91,7 +91,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612100501"></script>
+<script src="phone.js?v=202612101009"></script>
 </head>
 <body>
 <header>
@@ -171,7 +171,9 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
   <div class="card">
     <div class="row"><h2 class="grow">My holdings</h2>
       <button class="btn sec" onclick="platDlg()">My platforms</button>
-      <button class="btn" onclick="openForm()">+ Add an investment</button></div>
+      <button class="btn sec" onclick="window._TG=null;openForm()">+ Add an investment</button>
+      <button class="btn" onclick="tradePaste()">+ Buy / sell</button></div>
+    <div id="trRev"></div>
     <div class="row">
       <div class="chips" id="catChips"></div><span class="grow"></span>
       <select id="pfStatus" onchange="drawPortfolio()"><option value="active">Active</option><option value="closed">Closed / matured</option><option value="all">All</option></select>
@@ -524,6 +526,7 @@ async function openForm(h,pre){await ensureH();const x=h||{category:'bond',platf
   <label style="grid-column:1/-1">Words the bank uses for its payments (comma separated)<input id="fKw" value="${esc((x.keywords||[]).join(', '))}" placeholder="e.g. KEERTANA FINSERV"></label>
   <label>In my investment pool<select id="fPool">${opt([['','Automatic (bonds, PTCs, invoice deals)'],['1','Yes'],['0','No']],x.pool===true?'1':x.pool===false?'0':'')}</select></label>
   <label style="grid-column:1/-1">Notes<input id="fNote" value="${esc(x.notes||'')}"></label>
+  ${h?'':`<label style="grid-column:1/-1"><input type="checkbox" id="fOld"> An older holding, not a new purchase (don't send it to the iPhone as a trade)</label>`}
  </div>
  <div class="row" style="margin-top:16px">${h&&h.status!=='closed'?`<button class="btn sec" onclick="closeH('${h.id}')">Mark matured / sold</button>`:''}<span class="grow"></span>
  <button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="saveH(${h?`'${h.id}'`:'null'})">Save</button></div>`);
@@ -538,6 +541,11 @@ async function saveH(id){const v=s=>$(s).value.trim(),n=s=>v(s)===''?null:Number
   if(cat==='invoice'){o.deal_id=v('#fIsin');o.payout={freq:'bullet'};if(!o.keywords.length)o.keywords=['TEXTERITY','ALTGRAAF','RTGS UTR NO IDFBR']}else o.isin=v('#fIsin')||null;
   if(!o.keywords.length){toast('Add at least one word the bank uses for this holding (usually the issuer name)');return}}
  if(id)o.id=id;
+ const amt=['stock','etf','mf','reit','invit'].includes(cat)?o.value:o.invested;
+ if(!id&&amt>0&&!$('#fOld')?.checked){const when=(['stock','etf','mf','reit','invit'].includes(cat)?o.value_date:o.purchase_date)||new Date().toLocaleDateString('en-CA');
+  try{const raw=(window._TG||{}).raw||null;const r=await api('/api/trade',{side:'buy',date:when,amount:amt,platform:o.platform,holding:o,raw});dlgClose();
+   toast('Added to your portfolio'+(r.shared?' · shared to iCloud for the iPhone':''));const k=TRV.findIndex(x=>x.raw&&x.raw===raw);if(k>=0)TRV.splice(k,1);drawTradeReview();window._TG=null;H=null;if(!$('#t-portfolio').classList.contains('hidden'))loadPortfolio()}catch(e){toast(e.message)}
+  return}
  try{await api('/api/holding',o);dlgClose();toast(id?'Saved':'Added to your portfolio');H=null;if(!$('#t-portfolio').classList.contains('hidden'))loadPortfolio()}catch(e){toast(e.message)}}
 async function closeNow(id,when){await api('/api/close',{id,when,reason:'gone from site; repayment seen in bank'});toast('Marked matured');loadPortfolio()}
 async function closeH(id){const when=prompt('Matured / sold on (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(!when)return;await api('/api/close',{id,when,reason:'matured or sold'});dlgClose();toast('Marked closed');loadPortfolio()}
@@ -690,6 +698,37 @@ async function newPin(){await api('/api/settings',{new_pin:true});phoneDlg()}
 const PHONE_APP_URL='https://1bmohanrao.github.io/Portfolio-Returns/';
 async function copyToPhone(){const b=await api('/api/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));a.download=`returns-checker-data-${new Date().toLocaleDateString('en-CA')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),2000);toast('Saved to Downloads: now AirDrop it to your iPhone')}
 function fromPhone(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const r=await api('/api/import',JSON.parse(await f.text()));toast(`Brought in ${r.files} files from the iPhone`);dlgClose();location.reload()}catch(e){toast(e.message)}};i.click()}
+
+/* ---------- buys and sells (shared with the iPhone through iCloud Drive → Shortcuts) ---------- */
+let TRV=[];
+async function syncTrades(quiet){try{const r=await api('/api/trades');TRV=r.review||[];
+ if(r.applied.length){toast(`${r.applied.length} buy/sell${r.applied.length>1?'s':''} from your iPhone added: `+r.applied.map(a=>a.name).join(', '));H=null;if(!$('#t-portfolio').classList.contains('hidden'))loadPortfolio()}
+ drawTradeReview()}catch(e){if(!quiet)toast(e.message)}}
+function drawTradeReview(){const el=$('#trRev');if(!el)return;
+ el.innerHTML=TRV.length?`<h3 style="margin-top:14px">Broker SMSes to check <span class="tag">${TRV.length}</span></h3><table>${TRV.map((g,k)=>`<tr><td>${g.side==='sell'?'Sold':'Bought'} ${esc(g.name||'')}</td><td class="num">₹${inr(g.amount)}</td><td>${fmtD(g.date)}</td><td class="muted">${esc(g.raw.slice(0,120))}</td><td style="white-space:nowrap"><button class="btn small" onclick="tradeDlg(TRV[${k}])">Add</button> <button class="btn sec small" onclick="tradeIgnore(${k})">Ignore</button></td></tr>`).join('')}</table>`:''}
+async function tradeIgnore(k){await api('/api/trade/dismiss',{raw:TRV[k].raw});TRV.splice(k,1);drawTradeReview()}
+function tradePaste(){dlg(`<h2>Add a buy or sell</h2><p class="muted">Paste the SMS or email from the broker or platform (altGraaf, Grip, Wint, Zerodha…). I'll fill in the form for you to check.</p>
+ <textarea id="trBox" style="width:100%;min-height:140px"></textarea>
+ <div class="row" style="margin-top:12px"><button class="btn sec" onclick="tradeDlg({side:'buy'})">Fill in myself</button><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="tradeRead()">Read it</button></div>`)}
+async function tradeRead(){const t=$('#trBox').value.trim();if(!t){toast('Paste an SMS or email first');return}const g=await api('/api/trade/parse',{text:t});g.raw=t;tradeDlg(g)}
+async function tradeDlg(g){await ensureH();window._TG=g;const side=g.side||'buy';
+ if(side==='buy'&&!g.match&&!g.hid){const c=g.category||(g.deal_id?'invoice':'bond');
+  return openForm(null,{name:g.name||'',category:c,platform:g.platform||'',isin:g.isin||g.deal_id||'',deal_id:g.deal_id,purchase_date:g.date,invested:['stock','etf','mf','reit','invit'].includes(c)?null:g.amount,
+   face:['stock','etf','mf','reit','invit'].includes(c)?null:g.amount,coupon:g.coupon!=null?g.coupon/100:null,maturity:g.maturity,symbol:g.symbol,value:['stock','etf','mf','reit','invit'].includes(c)?g.amount:null,value_date:g.date,
+   payout:{freq:c==='invoice'?'bullet':(g.payout_freq||'monthly'),day:g.date?+g.date.slice(8,10):''},_raw:g.raw})}
+ const act=H.holdings.filter(h=>h.status!=='closed').sort((a,b)=>a.name.localeCompare(b.name));
+ dlg(`<h2>${side==='sell'?'Sold':'Bought more'}</h2><div class="form">
+  <label>Buy or sell<select id="tSide"><option value="buy" ${side==='buy'?'selected':''}>Bought more</option><option value="sell" ${side==='sell'?'selected':''}>Sold</option></select></label>
+  <label>Investment<select id="tH">${act.map(h=>`<option value="${h.id}" ${h.id===(g.hid||g.match)?'selected':''}>${esc(h.name)} · ${esc(h.platform||'')}</option>`).join('')}</select></label>
+  <label>Amount ₹<input id="tAmt" type="number" step="0.01" value="${g.amount??''}"></label>
+  <label>Date<input id="tDate" type="date" value="${g.date||new Date().toLocaleDateString('en-CA')}"></label>
+  <label>If sold<select id="tAll"><option value="1">Sold all of it</option><option value="0">Sold part</option></select></label>
+ </div>${g.raw?`<p class="muted">From: ${esc(g.raw.slice(0,300))}</p>`:''}
+ <div class="row" style="margin-top:16px"><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="tradeSaveMac()">Save</button></div>`)}
+async function tradeSaveMac(){const tr={side:$('#tSide').value,hid:$('#tH').value,amount:Number($('#tAmt').value),date:$('#tDate').value,all:$('#tAll').value==='1',raw:(window._TG||{}).raw||null};
+ try{const r=await api('/api/trade',tr);dlgClose();toast(`${r.holding.name}: ${r.status}`+(r.shared===false?' (iCloud Drive not reachable: the iPhone will get it with the next data copy)':r.shared?' · shared to iCloud for the iPhone':''));
+  const k=TRV.findIndex(x=>x.raw&&x.raw===tr.raw);if(k>=0)TRV.splice(k,1);drawTradeReview();window._TG=null;H=null;loadPortfolio()}catch(e){toast(e.message)}}
+syncTrades(true);
 
 /* ---------- runs ---------- */
 async function loadRuns(){const r=await api('/api/runs');$('#runT').innerHTML=r.length?'<tr><th>Checked</th><th>Statement period</th><th>Received</th><th>Amount differs</th><th>Missing</th></tr>'+r.map(x=>`<tr class="click" onclick="openRun('${x.id}')"><td>${esc(x.id.replace('_',' '))}</td><td>${fmtD(x.from)} – ${fmtD(x.to)}</td><td>${x.counts.received}</td><td>${x.counts.amount_differs}</td><td class="${x.counts.missing?'neg':''}">${x.counts.missing}</td></tr>`).join(''):'<tr><td class="muted">No saved checks yet. Run a check and press "Save this check".</td></tr>'}

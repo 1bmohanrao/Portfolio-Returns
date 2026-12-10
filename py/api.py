@@ -3,7 +3,7 @@
 import csv, json
 from pathlib import Path
 
-import engine, irr, tax, risk
+import engine, irr, tax, risk, trades
 
 LAST = {}            # last check result, kept until saved
 PHONE = False        # True when running inside the iPhone app
@@ -86,6 +86,9 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
         if path == "/api/changes":
             rows = list(csv.reader(open(engine.CHANGES, newline="")))[1:][-60:] if engine.CHANGES.exists() else []
             return [r[:3] for r in rows]
+        if path == "/api/trades":
+            sync = trades.sync_mac() if (local and not PHONE) else {"applied": [], "already": 0, "review": [], "errors": []}
+            return {**sync, "recent": trades.recent(), "is_mac": local and not PHONE}
         if path == "/api/export":
             return export_bundle()
         if path == "/api/deals":
@@ -139,6 +142,14 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
             b.pop("new_pin"); b["phone_pin"] = f"{secrets.randbelow(10**6):06d}"
         s = engine.settings(); s.update(b); engine.save_settings(s)
         return {"ok": True}
+    if path == "/api/trade/parse":
+        return trades.parse(b.get("text", ""))
+    if path == "/api/trade":
+        return trades.add(b, on_mac=local and not PHONE)
+    if path == "/api/trades/take_in":
+        return trades.take_in(b.get("texts") or [])
+    if path == "/api/trade/dismiss":
+        return trades.dismiss(b.get("raw", ""))
     if path == "/api/import":
         return import_bundle(b)
     if path == "/api/deals/refresh":

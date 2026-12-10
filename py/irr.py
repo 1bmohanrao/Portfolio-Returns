@@ -40,6 +40,10 @@ def holding_flows(h, hist, today):
     if not buys:
         return [], "no purchase date / amount"
     mine = [(date.fromisoformat(r["date"]), float(r["amount"])) for r in hist if r["holding_id"] == h["id"] and r["amount"]]
+    for dt, a in h.get("sells") or []:          # sale proceeds noted from a trade, unless the bank credit is already matched
+        sd, sa = date.fromisoformat(dt), float(a)
+        if not any(abs((x - sd).days) <= 10 and abs(y - sa) <= 0.01 * sa for x, y in mine):
+            mine.append((sd, sa))
     first_buy = min(b[0] for b in buys)
     basis = "actual cash flows"
     has_pre = any(r["holding_id"] == h["id"] and r["source"].startswith("platform schedule") for r in hist)
@@ -148,7 +152,7 @@ def pool_members(H, S):
 
 def fund_value(h):
     """Value of a fund holding as last read from the platform (updated at each monthly sync)."""
-    return float(h.get("value") or 0)
+    return float(h.get("value") or 0) + sum(float(a) for _, a in (h.get("trades") or []))
 
 
 def pool_fund(today, H, hist, S):

@@ -95,6 +95,10 @@ def one(h, inst):
         if pb and h.get("value"):
             out["value_now"] = round(h["value"] * last / pb, 2)
             out["since_base_pct"] = round(100 * (last / pb - 1), 2)
+        for td, ta in h.get("trades") or []:        # buys (+) and part sells (−) since the value date, at that day's price
+            pt = at(s, td) or pb
+            if pt:
+                out["value_now"] = round((out.get("value_now") or 0) + float(ta) * last / pt, 2)
         out["spark"] = [p for _, p in s[-130:]][::3]
     except Exception as e:
         out["error"] = f"{type(e).__name__}: {e}"[:160]
