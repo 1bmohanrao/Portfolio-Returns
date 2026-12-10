@@ -427,6 +427,9 @@ def rule_amount(h, due, prev_due, hist):
     if cat == "taxfree":
         return face * cpn + principal, principal, "face × coupon (tax-free)"
     days = (due - prev_due).days if prev_due else {"monthly": 30, "quarterly": 91}.get((h.get("payout") or {}).get("freq"), 30)
+    ifrom = d(h.get("interest_from"))          # new issue: the first coupon only covers the days from allotment
+    if ifrom and ifrom < due and (not prev_due or prev_due < ifrom):
+        days = (due - ifrom).days
     inc = face * cpn * days / 365
     return principal + inc * (1 - (TDS if h.get("tds", True) else 0)), principal, f"face × {cpn*100:.2f}% × {days} days, less 10% TDS"
 
