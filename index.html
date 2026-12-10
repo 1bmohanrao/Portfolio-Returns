@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612101009"></script>
+<script src="phone.js?v=202612101553"></script>
 </head>
 <body>
 
@@ -329,7 +329,7 @@ async function pdfToText(data){
   for(const r of rows){r.items.sort((a,b)=>a.x-b.x);let line='',end=null;
    for(const it of r.items){if(end!==null)line+=(it.x-end>8?'   ':(it.x-end>1?' ':''));line+=it.s;end=it.x+it.w}out.push(line)}}
  return out.join('\n')}
-function pick(accept,multiple){return new Promise(ok=>{let i=document.getElementById('pk');if(i)i.remove();i=document.createElement('input');i.type='file';i.id='pk';if(multiple)i.multiple=true;
+function pick(accept,multiple){return new Promise(ok=>{let i=document.getElementById('pk');if(i)i.remove();i=document.createElement('input');i.type='file';i.id='pk';if(accept)i.accept=accept;if(multiple)i.multiple=true;
  i.style.cssText='position:fixed;left:-1000px;opacity:0';document.body.appendChild(i);let d=false;const g=()=>{if(d)return;d=true;ok([...(i.files||[])])};i.addEventListener('change',g);i.addEventListener('input',g);i.click()})}
 async function addStatement(){
  const fs=await pick('.pdf,.csv,.txt',true);if(!fs.length)return;
@@ -356,7 +356,7 @@ function smsHelp(){dlg(`<div class="shead"><h2>Set up bank SMS</h2><button class
  <div class="card"><b>3. Add two actions</b><p class="muted" style="margin:4px 0 0"><b>Text</b>: type <code>=== </code>, tap Current Date, type <code> | </code>, tap Shortcut Input → Sender; new line; Shortcut Input → Content.<br><b>Append to Text File</b>: file path <code>bank_sms.txt</code>, Make New Line on → Done.</p></div>
  <div class="card"><b>4. Use it</b><p class="muted" style="margin:4px 0 0">Payments → Update from bank SMS → iCloud Drive → Shortcuts → bank_sms.txt. The Mac reads the same file by itself when you press Check.</p></div>`)}
 async function addSms(){
- const fs=await pick('.txt',false);if(!fs.length)return;
+ const fs=await pick('text/plain,.txt',false);if(!fs.length)return;
  dlg(`<div class="shead"><h2>Reading bank SMS…</h2></div><div class="loading">Matching the alerts with your expected payments.</div>`);
  try{const r=await api('/api/sms',{text:await fs[0].text()});await load();render();
   const n=(D.C.rows||[]).filter(x=>x.via_sms).length;
@@ -372,6 +372,7 @@ function tradeStart(side){dlg(`<div class="shead"><h2>Add a buy or sell</h2><but
  <button class="btn" onclick="tradeRead()">Read it</button>
  <button class="btn sec" onclick="tradeForm({side:'${side||'buy'}'})">Fill in myself</button>
  <button class="btn sec" onclick="tradesSync()">Update from iCloud (trades from the Mac)</button>
+ <p class="muted" style="margin:0 4px 8px">It opens Files: tap <b>Browse</b> at the bottom → <b>iCloud Drive</b> → <b>Shortcuts</b> → portfolio_trades.txt.</p>
  <button class="btn sec" onclick="tradeHelp()">How it reaches the Mac</button>`)}
 async function tradeRead(){const t=$('#trBox').value.trim();if(!t){toast('Paste an SMS or email first');return}
  try{const g=await api('/api/trade/parse',{text:t});g.raw=t;tradeForm(g);if(!g.side||!g.amount)toast('Please fill in what I could not read')}catch(e){toast(e.message)}}
@@ -435,7 +436,7 @@ async function tradeShare(){const r=window._trBlock;if(!r)return;
  const f=new File([r.block],r.file,{type:'text/plain'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('Sent. The Mac picks it up from iCloud Drive.');return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=r.file;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),2000)}
-async function tradesSync(){const fs=await pick('.txt',true);if(!fs.length)return;
+async function tradesSync(){const fs=await pick('text/plain,.txt',true);if(!fs.length)return;
  try{const texts=[];for(const f of fs)texts.push(await f.text());
   const r=await api('/api/trades/take_in',{texts});await load();render();tradeResult(r)}catch(e){toast(e.message)}}
 function tradeResult(r){window._trRev=r.review||[];
