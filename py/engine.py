@@ -650,6 +650,8 @@ def reconcile(text, today=None, sms=None):
                 status = "received" if not e["amount"] or c["amount"] >= 0.5 * e["amount"] else "amount_differs"
             else:
                 status = "received" if err <= TOL.get(h["category"], 0.1) else "amount_differs"
+            if status == "amount_differs" and h.get("accept_differences"):
+                status, note = "received", f"Small difference accepted by you (expected ₹{e['amount']:,.0f})"
         elif not own:
             status = "not_checked"
             note = f"Pays into {' / '.join(sorted(banks))}; no {' / '.join(sorted(banks))} statement loaded for this date."
