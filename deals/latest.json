@@ -1,19 +1,19 @@
 {
- "checked_at": "2026-12-10T10:32",
+ "checked_at": "2026-12-10T14:12",
  "status": {
   "Digifinn": {
    "ok": true,
-   "count": 76,
+   "count": 81,
    "coverage": "full list, no login needed"
   },
   "Wint Wealth": {
    "ok": true,
-   "count": 138,
+   "count": 131,
    "coverage": "full list, no login needed"
   },
   "Grip": {
    "ok": true,
-   "count": 44,
+   "count": 43,
    "coverage": "only the deals Grip features publicly (about half); the rest need a login"
   },
   "altGraaf": {
@@ -25,7 +25,7 @@
   {
    "platform": "Grip",
    "id": "grip:3208",
-   "name": "CAPRI GLOBAL CAPITAL LIMITED",
+   "name": "Capri Global Capital Limited",
    "isin": "INE180C07288",
    "rating": "AA+",
    "rated_by": "Acuite",
@@ -49,7 +49,7 @@
   {
    "platform": "Grip",
    "id": "grip:3229",
-   "name": "Paisalo",
+   "name": "Paisalo Digital Limited",
    "isin": "INE420C07197",
    "rating": "AA",
    "rated_by": "Infomerics",
@@ -86,31 +86,7 @@
    "min_invest": 10032.2792,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 1728,
-   "url": "https://www.wintwealth.com/bonds/listing/",
-   "notch": "A+",
-   "rating_assumed": false,
-   "fit": "short",
-   "first_seen": "2026-12-09T12:33",
-   "new": true
-  },
-  {
-   "platform": "Wint Wealth",
-   "id": "wint:INE403Q07FN3",
-   "name": "Kosamattam Finance Limited",
-   "isin": "INE403Q07FN3",
-   "rating": "A+",
-   "rated_by": "",
-   "yield": 8.25,
-   "days": 92,
-   "tenure": "3 months",
-   "maturity": "2027-03-12",
-   "secured": true,
-   "sell_anytime": true,
-   "min_invest": 10075.5727,
-   "payout": "Monthly",
-   "kind": "BOND",
-   "left": 3,
+   "left": 1706,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A+",
    "rating_assumed": false,
@@ -134,7 +110,7 @@
    "min_invest": 999.0179,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 1074,
+   "left": 884,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A",
    "rating_assumed": false,
@@ -158,7 +134,7 @@
    "min_invest": 10046.3835,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 336,
+   "left": 315,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A",
    "rating_assumed": false,
@@ -206,7 +182,7 @@
    "min_invest": 105667.0257,
    "payout": "At Maturity",
    "kind": "MLD",
-   "left": 78,
+   "left": 76,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "AA",
    "rating_assumed": false,
@@ -240,8 +216,8 @@
   }
  ],
  "counts": {
-  "read": 258,
-  "short": 7,
+  "read": 255,
+  "short": 6,
   "liquid": 2
  },
  "source": "daily public check (GitHub)",
