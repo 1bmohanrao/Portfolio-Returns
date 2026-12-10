@@ -21,8 +21,8 @@ import irr
 NOTCHES = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-", "C", "D"]
 BASE_PD = {"AAA": 0.0001, "AA": 0.0002, "A": 0.0024, "BBB": 0.0063, "BB": 0.0329, "B": 0.0832, "C": 0.2193, "D": 1.0}
 ASSUMED = {  # for investments without a credit rating
-    "altArmour": "A+",      # invoice deals with credit insurance / bank-guarantee backing
-    "altSmart": "BBB+",     # invoice deals, shorter and diversified, without that backing
+    "altArmour": "A",       # invoice deals backed by trade credit insurance (claims can be capped or slow)
+    "altSmart": "A+",       # invoice deals backed by a bank guarantee, escrow control, secured (Swapna's choice, 10 Dec 2026)
     "invoice": "BBB",
     "ptc": "BBB",           # unrated PTC / SDI pools
     "unrated": "BBB-",
@@ -106,9 +106,9 @@ def buckets(R, opps):
                     "source": f"median of {len(offers)} offers on your platforms", "offers": [
                         {"name": o["name"], "platform": o["platform"], "yield": o["yield"], "rating": o.get("rating"),
                          "tenure_months": o.get("tenure_months"), "min_invest": o.get("min_invest")} for o in best]})
-    out.append({"name": "altGraaf altArmour (invoice, insured / bank-backed)", "rating": ASSUMED["altArmour"],
+    out.append({"name": "altGraaf altArmour (invoice, credit-insured)", "rating": ASSUMED["altArmour"],
                 "yield": 0.1125, "kind": "invoice", "source": "your recent altArmour deals (11–12%)", "offers": []})
-    out.append({"name": "altGraaf altSmart (invoice)", "rating": ASSUMED["altSmart"], "yield": 0.1025, "kind": "invoice",
+    out.append({"name": "altGraaf altSmart (invoice, bank guarantee)", "rating": ASSUMED["altSmart"], "yield": 0.1025, "kind": "invoice",
                 "source": "your recent altSmart deals (10–10.35%)", "offers": []})
     for b in out:
         b["pd"] = PD[b["rating"]] * R["pd_margin"]
