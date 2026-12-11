@@ -1,19 +1,19 @@
 {
- "checked_at": "2026-12-10T14:12",
+ "checked_at": "2026-12-11T13:55",
  "status": {
   "Digifinn": {
    "ok": true,
-   "count": 81,
+   "count": 79,
    "coverage": "full list, no login needed"
   },
   "Wint Wealth": {
    "ok": true,
-   "count": 131,
+   "count": 134,
    "coverage": "full list, no login needed"
   },
   "Grip": {
    "ok": true,
-   "count": 43,
+   "count": 40,
    "coverage": "only the deals Grip features publicly (about half); the rest need a login"
   },
   "altGraaf": {
@@ -23,6 +23,30 @@
  },
  "deals": [
   {
+   "platform": "Wint Wealth",
+   "id": "wint:INE07HK07841",
+   "name": "KrazyBee",
+   "isin": "INE07HK07841",
+   "rating": "A+",
+   "rated_by": "",
+   "yield": 8.25,
+   "days": 95,
+   "tenure": "3 months",
+   "maturity": "2027-03-16",
+   "secured": true,
+   "sell_anytime": true,
+   "min_invest": 50002.1601,
+   "payout": "Quarterly",
+   "kind": "BOND",
+   "left": 53,
+   "url": "https://www.wintwealth.com/bonds/listing/",
+   "notch": "A+",
+   "rating_assumed": false,
+   "fit": "short",
+   "first_seen": "2026-12-11T13:55",
+   "new": true
+  },
+  {
    "platform": "Grip",
    "id": "grip:3208",
    "name": "Capri Global Capital Limited",
@@ -30,7 +54,7 @@
    "rating": "AA+",
    "rated_by": "Acuite",
    "yield": 8.5,
-   "days": 78,
+   "days": 77,
    "tenure": null,
    "maturity": "2027-02-26",
    "secured": true,
@@ -44,7 +68,7 @@
    "rating_assumed": false,
    "fit": "short",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Grip",
@@ -54,12 +78,12 @@
    "rating": "AA",
    "rated_by": "Infomerics",
    "yield": 9.5,
-   "days": 89,
+   "days": 88,
    "tenure": null,
    "maturity": "2027-03-09",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 999,
+   "min_invest": 1000,
    "payout": "Monthly",
    "kind": "Corporate Bonds",
    "left": null,
@@ -68,7 +92,7 @@
    "rating_assumed": false,
    "fit": "short",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Wint Wealth",
@@ -78,21 +102,21 @@
    "rating": "A+",
    "rated_by": "",
    "yield": 11.0,
-   "days": 79,
-   "tenure": "79 days",
+   "days": 78,
+   "tenure": "78 days",
    "maturity": "2027-02-27",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 10032.2792,
+   "min_invest": 9957.1426,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 1706,
+   "left": 1687,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A+",
    "rating_assumed": false,
    "fit": "short",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Wint Wealth",
@@ -102,21 +126,21 @@
    "rating": "A",
    "rated_by": "",
    "yield": 11.0,
-   "days": 80,
-   "tenure": "80 days",
+   "days": 79,
+   "tenure": "79 days",
    "maturity": "2027-02-28",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 999.0179,
+   "min_invest": 999.3036,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 884,
+   "left": 1468,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A",
    "rating_assumed": false,
    "fit": "short",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Wint Wealth",
@@ -126,21 +150,21 @@
    "rating": "A",
    "rated_by": "",
    "yield": 11.0,
-   "days": 52,
-   "tenure": "52 days",
+   "days": 51,
+   "tenure": "51 days",
    "maturity": "2027-01-31",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 10046.3835,
+   "min_invest": 10048.7557,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 315,
+   "left": 293,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A",
    "rating_assumed": false,
    "fit": "short",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Wint Wealth",
@@ -150,21 +174,21 @@
    "rating": "A",
    "rated_by": "",
    "yield": 8.0,
-   "days": 85,
-   "tenure": "85 days",
+   "days": 84,
+   "tenure": "84 days",
    "maturity": "2027-03-05",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 100451.4452,
+   "min_invest": 100476.4248,
    "payout": "Monthly",
    "kind": "BOND",
-   "left": 134,
+   "left": 132,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "A",
    "rating_assumed": false,
    "fit": "short",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Wint Wealth",
@@ -174,21 +198,21 @@
    "rating": "AA",
    "rated_by": "",
    "yield": 13.85,
-   "days": 1214,
+   "days": 1213,
    "tenure": "40 months",
    "maturity": "2030-04-07",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 105667.0257,
+   "min_invest": 105701.7721,
    "payout": "At Maturity",
    "kind": "MLD",
-   "left": 76,
+   "left": 74,
    "url": "https://www.wintwealth.com/bonds/listing/",
    "notch": "AA",
    "rating_assumed": false,
    "fit": "liquid",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   },
   {
    "platform": "Wint Wealth",
@@ -198,12 +222,12 @@
    "rating": "AA",
    "rated_by": "",
    "yield": 12.75,
-   "days": 1104,
+   "days": 1103,
    "tenure": "36 months",
    "maturity": "2029-12-18",
    "secured": true,
    "sell_anytime": true,
-   "min_invest": 106584.9265,
+   "min_invest": 106619.3263,
    "payout": "At Maturity",
    "kind": "MLD",
    "left": 164,
@@ -212,12 +236,12 @@
    "rating_assumed": false,
    "fit": "liquid",
    "first_seen": "2026-12-09T12:33",
-   "new": true
+   "new": false
   }
  ],
  "counts": {
-  "read": 255,
-  "short": 6,
+  "read": 253,
+  "short": 7,
   "liquid": 2
  },
  "source": "daily public check (GitHub)",

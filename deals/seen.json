@@ -52,5 +52,11 @@
   "name": "Paisalo",
   "platform": "Grip",
   "fit": "short"
+ },
+ "wint:INE07HK07841": {
+  "first_seen": "2026-12-11T13:55",
+  "name": "KrazyBee",
+  "platform": "Wint Wealth",
+  "fit": "short"
  }
 }
