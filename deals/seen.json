@@ -64,5 +64,23 @@
   "name": "GMR Airports ",
   "platform": "Wint Wealth",
   "fit": "short"
+ },
+ "wint:INE138I07036": {
+  "first_seen": "2026-12-14T14:33",
+  "name": "Marwadi Series A MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE321N07723": {
+  "first_seen": "2026-12-14T14:33",
+  "name": "InCred Finance MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE530B07690": {
+  "first_seen": "2026-12-14T14:33",
+  "name": "IIFL Finance MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
  }
 }
