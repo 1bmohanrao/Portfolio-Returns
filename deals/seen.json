@@ -82,5 +82,17 @@
   "name": "IIFL Finance MLD",
   "platform": "Wint Wealth",
   "fit": "liquid"
+ },
+ "wint:INE101Q07AZ8": {
+  "first_seen": "2026-12-18T13:06",
+  "name": "Muthoot MCred",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE08E807126": {
+  "first_seen": "2026-12-18T13:06",
+  "name": "Shri Ram Finance Corporation",
+  "platform": "Wint Wealth",
+  "fit": "short"
  }
 }
