@@ -1,0 +1,110 @@
+{
+ "wint:INE583D07620": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "U GRO Capital",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE101Q07BK8": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Muthoot MCred",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE342T07650": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Navi Finserv",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE403Q07FN3": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Kosamattam Finance Limited",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE918K07RD9": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Nuvama Wealth Finance Gold MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE918K07QT7": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Nuvama Wealth Finance MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE01YL07383": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Fibe (EarlySalary)",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "grip:3208": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "CAPRI GLOBAL CAPITAL LIMITED",
+  "platform": "Grip",
+  "fit": "short"
+ },
+ "grip:3229": {
+  "first_seen": "2026-12-09T12:33",
+  "name": "Paisalo",
+  "platform": "Grip",
+  "fit": "short"
+ },
+ "wint:INE07HK07841": {
+  "first_seen": "2026-12-11T13:55",
+  "name": "KrazyBee",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE776C08083": {
+  "first_seen": "2026-12-12T13:41",
+  "name": "GMR Airports ",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE138I07036": {
+  "first_seen": "2026-12-14T14:33",
+  "name": "Marwadi Series A MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE321N07723": {
+  "first_seen": "2026-12-14T14:33",
+  "name": "InCred Finance MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE530B07690": {
+  "first_seen": "2026-12-14T14:33",
+  "name": "IIFL Finance MLD",
+  "platform": "Wint Wealth",
+  "fit": "liquid"
+ },
+ "wint:INE101Q07AZ8": {
+  "first_seen": "2026-12-18T13:06",
+  "name": "Muthoot MCred",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE08E807126": {
+  "first_seen": "2026-12-18T13:06",
+  "name": "Shri Ram Finance Corporation",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE342T07619": {
+  "first_seen": "2026-12-21T13:22",
+  "name": "Navi Finserv",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ },
+ "wint:INE296G07259": {
+  "first_seen": "2026-12-25T13:09",
+  "name": "Muthoot Capital",
+  "platform": "Wint Wealth",
+  "fit": "short"
+ }
+}

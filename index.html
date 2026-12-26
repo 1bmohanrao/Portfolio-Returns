@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Returns">
+<meta name="theme-color" content="#16324f">
+<title>Portfolio Returns</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#111418;--muted:#6e7480;--line:#e5e5ea;--navy:#16324f;--navy2:#24507c;--blue:#0a6cd6;
+--green:#1d8a4e;--greenbg:#e3f5ea;--amber:#a86400;--amberbg:#fff1d6;--red:#c8281d;--redbg:#fde7e5;--grey:#8a8f98;--greybg:#eef0f3;
+--tab:84px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+.screen{display:none;padding:calc(env(safe-area-inset-top) + 8px) 16px 24px;max-width:720px;margin:0 auto}
+.screen.on{display:block}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:10px 2px 14px}
+.top h1{font-size:32px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.5px}
+.top .sub{color:var(--muted);font-size:14px;margin-top:3px}
+.hbtn{border:0;background:#fff;color:var(--blue);font-size:15px;font-weight:600;border-radius:18px;padding:8px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2.sec{font-size:20px;font-weight:700;margin:22px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2.sec small{font-size:14px;font-weight:500;color:var(--muted)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.hero{background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:18px 18px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(22,50,79,.25)}
+.hero .lbl{font-size:14px;opacity:.8}
+.hero .big{font-size:38px;font-weight:700;letter-spacing:-.8px;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.hero .row{display:flex;gap:18px;margin-top:10px;font-size:14px}
+.hero .row b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.up{color:#7ee2a8}.down{color:#ffb4ad}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat .lbl{font-size:13px;color:var(--muted)}
+.stat .v{font-size:24px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--muted)}
+.stat.g .v{color:var(--green)}.stat.a .v{color:var(--amber)}.stat.r .v{color:var(--red)}
+.list{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);position:relative}
+.item:last-child{border-bottom:0}
+.item.tap:active{background:#f4f4f7}
+.item .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.item .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .r{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.item .r b{display:block;font-size:16px}
+.item .r span{font-size:13px;color:var(--muted)}
+.item .chev{color:#c4c4c9;font-size:20px;margin-left:-4px}
+.edge{position:absolute;left:0;top:0;bottom:0;width:4px}
+.e-g{background:var(--green)}.e-a{background:#e39a14}.e-r{background:var(--red)}.e-n{background:transparent}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-right:4px;vertical-align:1px}
+.t-g{background:var(--greenbg);color:var(--green)}.t-a{background:var(--amberbg);color:var(--amber)}.t-r{background:var(--redbg);color:var(--red)}.t-n{background:var(--greybg);color:#505660}.t-b{background:#e4effc;color:var(--blue)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 6px}
+.grp b{font-size:15px;text-transform:uppercase;letter-spacing:.4px;color:#4a505a}
+.grp span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seg{display:flex;background:#e3e3e8;border-radius:10px;padding:2px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;padding:7px 4px;border-radius:8px;color:#333}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{width:100%;border:0;background:#e3e3e8;border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;background:var(--blue);color:#fff;font:inherit;font-weight:600;border-radius:12px;padding:13px;margin:8px 0}
+.btn.sec{background:#e4effc;color:var(--blue)}
+.btn:disabled{opacity:.5}
+.muted{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:15px}
+.meter{height:10px;border-radius:6px;background:#e9e9ee;position:relative;margin:10px 0 4px;overflow:visible}
+.meter i{position:absolute;top:0;bottom:0;left:0;border-radius:6px}
+.meter .mk{position:absolute;top:-5px;width:3px;height:20px;background:#111;border-radius:2px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.ladder{display:flex;gap:3px;margin:10px 0 6px}
+.ladder div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:6px;background:#f0f0f4;color:#777}
+.ladder div.pool{outline:2.5px solid #111}
+.ladder div.lim{box-shadow:inset 0 -3px 0 var(--blue)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+nav#tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(249,249,251,.94);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid #d8d8dd;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav#tabbar button{flex:1;border:0;background:none;color:#8e8e93;font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;position:relative}
+nav#tabbar button svg{width:26px;height:26px}
+nav#tabbar button.on{color:var(--blue)}
+nav#tabbar .badge{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;border-radius:9px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+dialog#dlg{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:92vh;border-radius:18px 18px 0 0;background:var(--bg);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+dialog#dlg[open]{animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
+#dlgIn{padding:8px 16px calc(24px + env(safe-area-inset-bottom));overflow:auto;max-height:92vh}
+.grab{width:40px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 10px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.shead h2{margin:0;font-size:22px}
+.x{border:0;background:#e3e3e8;border-radius:50%;width:30px;height:30px;font-size:16px;color:#555;flex:none}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:88vw;text-align:center}
+#toast.on{opacity:1}
+.spark{display:block;width:100%;height:56px}
+.loading{padding:40px 0;text-align:center;color:var(--muted)}
+.ft{font-size:12px;color:var(--muted);text-align:center;margin:16px 0}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>#boot{position:fixed;inset:0;background:#16324f;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99;font:17px -apple-system,sans-serif}
+#boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+#boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
+<script src="pyodide/pyodide.js"></script>
+<script src="phone.js?v=202612261445"></script>
+</head>
+<body>
+
+<section class="screen on" id="s-home"></section>
+<section class="screen" id="s-inv"></section>
+<section class="screen" id="s-pay"></section>
+<section class="screen" id="s-plan"></section>
+<section class="screen" id="s-more"></section>
+
+<nav id="tabbar">
+ <button data-s="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+ <button data-s="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4M8 17h7"/></svg>Investments</button>
+ <button data-s="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Payments<span class="badge" id="payBadge" hidden></span></button>
+ <button data-s="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Risk &amp; plan</button>
+ <button data-s="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More</button>
+</nav>
+
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div id="toast"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dlg(html){$('#dlgIn').innerHTML='<div class="grab"></div>'+html;const d=$('#dlg');if(!d.open)d.showModal();$('#dlgIn').scrollTop=0}
+function dlgClose(){$('#dlg').close()}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')dlgClose()});
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
+async function api(p,body){return await PHONE_API(p,body)}
+const inr=n=>n==null?'—':'₹'+Math.round(n).toLocaleString('en-IN');
+const lakh=n=>{if(n==null)return '—';const a=Math.abs(n),s=n<0?'−':'';
+ if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(a>=1e6?1:2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const pct=(n,d=2)=>n==null?'—':(+n).toFixed(d)+'%';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{if(!s)return '—';const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()]+' '+String(d.getFullYear()).slice(2)};
+const fdl=s=>{if(!s)return '—';const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const today=new Date();today.setHours(0,0,0,0);
+const days=s=>s?Math.round((new Date(s+'T00:00')-today)/864e5):null;
+const CAT={bond:'Bonds',ptc:'PTCs / SDIs',invoice:'altGraaf invoice deals',taxfree:'Tax-free bonds',fd:'Fixed deposits',policy:'Insurance policies',stock:'Shares',etf:'ETFs',mf:'Mutual funds',reit:'REITs',invit:'InvITs'};
+const CAT1={bond:'Bond',ptc:'PTC / SDI',invoice:'Invoice deal',taxfree:'Tax-free bond',fd:'Fixed deposit',policy:'Insurance policy',stock:'Share',etf:'ETF',mf:'Mutual fund',reit:'REIT',invit:'InvIT'};
+const ICON={bond:'📄',ptc:'🧾',invoice:'⏱️',taxfree:'🏛️',fd:'🏦',policy:'🛡️',stock:'📈',etf:'📊',mf:'🪙',reit:'🏢',invit:'🛣️'};
+const NOTCH=['AAA','AA+','AA','AA-','A+','A','A-','BBB+','BBB','BBB-','BB+','BB','BB-','B+','B','B-','C'];
+function cleanR(r){if(!r)return '';const m=String(r).toUpperCase().replace(/\(.*?\)/g,'').match(/(AAA|AA[+-]?|A[+-]?|BBB[+-]?|BB[+-]?|B[+-]?|C)(?![A-Z])/);return m?m[1]:''}
+function rTone(r){const i=NOTCH.indexOf(cleanR(r));if(i<0)return 'n';if(i<=6)return 'g';if(i<=9)return 'a';return 'r'}
+const TONEWORD={g:'safe',a:'moderate risk',r:'high risk',n:'not rated'};
+
+/* ---------- data ---------- */
+let D={};
+const poolN=()=>'₹'+((((D.I||{}).pool||{}).amount||0)/1e5).toLocaleString('en-IN')+' L pool';
+async function load(){
+ const [H,I,R,P,C,T,V,S,DL]=await Promise.all([api('/api/holdings'),api('/api/irr'),api('/api/risk'),api('/api/performance').catch(()=>({rows:[]})),
+   api('/api/check',{texts:[]}).catch(e=>({error:e.message,rows:[]})),api('/api/tax').catch(()=>null),api('/api/reinvest').catch(()=>null),api('/api/settings'),api('/api/deals').catch(()=>({}))]);
+ const irrBy=Object.fromEntries((I.rows||[]).map(r=>[r.id,r])),riskBy=Object.fromEntries((R.rows||[]).concat(R.sweep||[]).map(r=>[r.id,r])),
+   perfBy=Object.fromEntries((P.rows||[]).map(r=>[r.id,r])),pool=new Set(((I.pool||{}).held||[]).map(x=>x.id)),
+   poolVal=Object.fromEntries(((I.pool||{}).held||[]).map(x=>[x.id,x.value]));
+ const pays={};for(const r of (C.rows||[]))(pays[r.hid]=pays[r.hid]||[]).push(r);
+ const overIss=(R.issuers||[]).filter(x=>x.over).map(x=>x.name.toUpperCase());
+ const inv=(H.holdings||[]).filter(h=>h.status!=='closed').map(h=>{
+  const ir=irrBy[h.id],rk=riskBy[h.id],pf=perfBy[h.id],ps=pays[h.id]||[];
+  const value=poolVal[h.id]??pf?.value_now??h.value??ir?.outstanding??h.face??h.invested;
+  const rating=rk?.rating||cleanR(h.rating)||(h.rating||'');
+  const miss=ps.filter(p=>p.status==='missing'),diff=ps.filter(p=>p.status==='amount_differs');
+  const dl=days(h.maturity);
+  const repaid=dl!=null&&dl<0&&ps.some(p=>p.status==='received'&&p.due>=h.maturity);
+  const flags=[];
+  if(miss.length)flags.push(['r',miss.length+' payment'+(miss.length>1?'s':'')+' missing']);
+  if(diff.length)flags.push(['a','amount differs']);
+  if(dl!=null&&dl<0&&!repaid&&h.category==='invoice')flags.push(['r','repayment '+(-dl)+' d late']);
+  else if(dl!=null&&dl>=0&&dl<=30)flags.push(['b','matures in '+dl+' d']);
+  const iss=h.name.toUpperCase();if(overIss.some(o=>o.length>2&&iss.startsWith(o)))flags.push(['a','issuer over limit']);
+  const debt=['bond','ptc','invoice','fd','policy','taxfree'].includes(h.category);
+  const tone=debt?(rk?rTone(rk.rating):rTone(h.rating)):'n';
+  const worst=flags.some(f=>f[0]==='r')?'r':(flags.some(f=>f[0]==='a')||tone==='a')?'a':tone==='r'?'r':debt?'g':'n';
+  return {...h,value_site:h.value,repaid,value,rating,rk,ir,pf,pays:ps,flags,tone,edge:worst,inPool:pool.has(h.id),debt,yieldPct:rk?.yield??(h.coupon?h.coupon*100:null)}});
+ D={H,I,R,P,C,T,V,S,DL:await freshDeals(DL),inv:inv.filter(i=>!i.repaid),repaid:inv.filter(i=>i.repaid)};
+ const nProb=(C.rows||[]).filter(r=>r.status==='missing'||r.status==='amount_differs').length;
+ const b=$('#payBadge');b.hidden=!nProb;b.textContent=nProb;
+}
+
+/* ---------- Home ---------- */
+function home(){
+ const p=D.I.pool||{},rp=D.R.pool||{},tg=D.R.target||{},el=$('#s-home');
+ const hr=new Date().getHours(),hello=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ const rt=rTone(rp.rating),lim=NOTCH.indexOf(tg.rating),cur=NOTCH.indexOf(rp.rating);
+ const riskCls=cur<0?'':cur<=lim?'g':cur<=lim+2?'a':'r';
+ const taxCls=rp.post_tax>=tg.post_tax?'g':rp.post_tax>=tg.post_tax-1.5?'a':'r';
+ const alerts=[];
+ for(const i of D.inv)for(const f of i.flags)if(f[0]!=='b')alerts.push({tone:f[0],t:i.name,m:f[1],id:i.id});
+ if(p.idle_now>200000)alerts.push({tone:'a',t:'Money waiting in the bank',m:lakh(p.idle_now)+' earning only 2%. See Risk & plan for where to put it.',go:'plan'});
+ alerts.sort((a,b)=>(a.tone==='r'?0:1)-(b.tone==='r'?0:1));
+ if(D.repaid.length)alerts.push({tone:'a',t:D.repaid.length+' matured deal'+(D.repaid.length>1?'s':'')+' repaid',m:'The money has arrived. Mark '+(D.repaid.length>1?'them':'it')+' as matured in the full view to keep the pool accurate.',url:'full.html#portfolio'});
+ const soon=D.inv.filter(i=>i.flags.some(f=>f[0]==='b')).sort((a,b)=>a.maturity.localeCompare(b.maturity));
+ const coming=(D.V&&D.V.coming)||[],comingT=(D.V&&D.V.coming_total)||coming.reduce((s,c)=>s+c.amount,0);
+ const outside=D.inv.filter(i=>!i.debt).reduce((s,i)=>s+(i.value||0),0);
+ const tf=D.inv.filter(i=>i.category==='taxfree').reduce((s,i)=>s+(i.value||0),0);
+ el.innerHTML=`<div class="top"><div><div class="sub">${hello}</div><h1>My returns</h1></div><div><button class="hbtn" onclick="tradeStart()">＋ Buy / sell</button> <button class="hbtn" onclick="refresh()">↻</button></div></div>
+ <div class="hero"><div class="lbl">${poolN().replace('pool','investment pool')} · since ${fd(p.start)}</div>
+  <div class="big">${lakh(p.value_now)}</div>
+  <div class="${p.gain>=0?'up':'down'}" style="font-weight:600">${p.gain>=0?'▲':'▼'} ${lakh(Math.abs(p.gain))} earned${p.withdrawn?` · ${lakh(p.withdrawn)} moved out`:''}</div>
+  <div class="row"><div>Pool IRR<b>${pct(p.irr)}</b></div><div>Investments alone<b>${pct(p.invest_irr)}</b></div><div>Lost to idle cash<b>${lakh(p.idle_cost)}</b></div></div></div>
+ <div class="grid2">
+  <div class="stat ${riskCls}" onclick="go('plan')"><div class="lbl">Risk level</div><div class="v">${esc(rp.rating||'—')}</div><div class="s">your limit ${esc(tg.rating||'—')} · ${riskCls==='g'?'within limit':'above limit'}</div></div>
+  <div class="stat ${taxCls}" onclick="go('plan')"><div class="lbl">Return after tax</div><div class="v">${pct(rp.post_tax)}</div><div class="s">target ${pct(tg.post_tax,0)}</div></div>
+  <div class="stat ${p.idle_now>200000?'a':''}" onclick="go('plan')"><div class="lbl">Money waiting</div><div class="v">${lakh(p.idle_now)}</div><div class="s">in the bank${p.in_funds?` · plus ${lakh(p.in_funds)} in Grip sweep funds`:""}</div></div>
+  <div class="stat" onclick="go('pay')"><div class="lbl">Coming in 30 days</div><div class="v">${lakh(comingT)}</div><div class="s">${coming.length} payments due</div></div>
+  ${(p.set_aside||[]).map(s=>`<div class="stat" onclick="detail('${s.id}')"><div class="lbl">Set aside for premium</div><div class="v">${lakh(s.amount)}</div><div class="s">due ${fdl(s.due)}, from your savings, not in the pool yet</div></div>`).join('')}
+ </div>
+ <h2 class="sec">Needs attention <small>${alerts.length||''}</small></h2>
+ <div class="list">${alerts.length?alerts.slice(0,8).map(a=>`<div class="item tap" onclick="${a.id?`detail('${a.id}')`:a.url?`location.href='${a.url}'`:`go('${a.go}')`}"><span class="edge e-${a.tone}"></span>
+   <div class="ic" style="background:var(--${a.tone==='r'?'redbg':'amberbg'})">${a.tone==='r'?'⚠️':'⚡'}</div>
+   <div class="main"><div class="t">${esc(a.t)}</div><div class="m" style="white-space:normal">${esc(a.m)}</div></div><span class="chev">›</span></div>`).join('')
+   :'<div class="item"><div class="ic" style="background:var(--greenbg)">✅</div><div class="main"><div class="t">All good</div><div class="m">Every expected payment has arrived.</div></div></div>'}</div>
+ ${soon.length?`<h2 class="sec">Maturing soon</h2><div class="list">${soon.slice(0,6).map(card).join('')}</div>`:''}
+ <h2 class="sec">Outside the pool</h2>
+ <div class="list"><div class="item tap" onclick="go('inv','other')"><div class="ic" style="background:#eef3fb">📈</div><div class="main"><div class="t">Shares, funds, REITs &amp; InvITs</div><div class="m">kept separate from the pool</div></div><div class="r"><b>${lakh(outside)}</b></div><span class="chev">›</span></div>
+ <div class="item tap" onclick="go('inv','taxfree')"><div class="ic" style="background:#eef3fb">🏛️</div><div class="main"><div class="t">Tax-free &amp; older bonds</div><div class="m">bought before 2021</div></div><div class="r"><b>${lakh(tf)}</b></div><span class="chev">›</span></div></div>
+ <div class="ft">Last bank check: ${D.C.checked_at?esc(D.C.checked_at):'not yet'} · statements to ${fd(D.C.to)}</div>`;
+}
+
+/* ---------- investment cards ---------- */
+function card(i){
+ const tags=[];if(i.debt&&i.rating)tags.push(`<span class="tag t-${i.tone}">${esc(cleanR(i.rating)||i.rating)}</span>`);
+ for(const f of i.flags)tags.push(`<span class="tag t-${f[0]}">${esc(f[1])}</span>`);
+ const sub=i.debt?`${esc(i.platform||'')}${i.maturity?' · till '+fd(i.maturity):''}`:`${esc(i.platform||'')}${i.pf&&i.pf.r1y!=null?' · 1 yr '+(i.pf.r1y>=0?'+':'')+i.pf.r1y.toFixed(1)+'%':''}`;
+ const right=i.debt?`<b>${lakh(i.value)}</b><span>${i.yieldPct!=null?pct(i.yieldPct,2):''}</span>`:`<b>${lakh(i.value)}</b><span class="${i.pf&&i.pf.since_base_pct<0?'neg':''}">${i.pf&&i.pf.r1m!=null?'1 m '+(i.pf.r1m>=0?'+':'')+i.pf.r1m.toFixed(1)+'%':''}</span>`;
+ return `<div class="item tap" onclick="detail('${i.id}')"><span class="edge e-${i.edge}"></span><div class="ic" style="background:#f0f2f6">${ICON[i.category]||'•'}</div>
+ <div class="main"><div class="t">${esc(i.name)}</div><div class="m">${sub}</div>${tags.length?`<div style="margin-top:4px">${tags.join('')}</div>`:''}</div>
+ <div class="r">${right}</div><span class="chev">›</span></div>`}
+
+let invView='pool',invQ='';
+function invest(){
+ const el=$('#s-inv');
+ el.innerHTML=`<div class="top"><div><h1>Investments</h1><div class="sub" id="invSub"></div></div><button class="hbtn" onclick="tradeStart()">＋ Buy / sell</button></div>
+ <div class="seg">${[['pool',poolN()],['taxfree','Older bonds'],['other','Shares & funds'],['all','All']].map(([k,t])=>`<button class="${invView===k?'on':''}" onclick="invView='${k}';invest()">${t}</button>`).join('')}</div>
+ <input class="search" placeholder="Search" value="${esc(invQ)}" oninput="invQ=this.value;drawInv()">
+ <div id="invList"></div>`;drawInv()}
+function drawInv(){
+ const q=invQ.trim().toLowerCase();
+ let L=D.inv.filter(i=>invView==='all'?true:invView==='pool'?i.inPool:invView==='taxfree'?(i.debt&&!i.inPool):!i.debt);
+ if(q)L=L.filter(i=>(i.name+' '+i.platform+' '+(i.rating||'')).toLowerCase().includes(q));
+ const order=['invoice','bond','ptc','fd','policy','taxfree','stock','etf','mf','reit','invit'],g={};
+ for(const i of L)(g[i.category]=g[i.category]||[]).push(i);
+ const tot=L.reduce((s,i)=>s+(i.value||0),0);
+ $('#invSub').textContent=`${L.length} holdings · ${lakh(tot)}`;
+ if(invView==='pool'){const fu=(D.I.pool||{}).funds||[];if(fu.length&&!q)g._funds=fu}
+ let h='';
+ for(const c of order.concat(['_funds'])){const arr=g[c];if(!arr||!arr.length)continue;
+  if(c==='_funds'){const t=arr.reduce((s,f)=>s+(f.value||0),0);
+   h+=`<div class="grp"><b>Grip sweep / Infinite funds</b><span>${lakh(t)}</span></div><div class="list">${arr.map(f=>`<div class="item"><span class="edge e-g"></span><div class="ic" style="background:#f0f2f6">🪙</div><div class="main"><div class="t">${esc(f.name)}</div><div class="m">${f.gain!=null?`put in ${inr(f.cost)} · `:''}as of ${fd(f.as_of)}</div>${f.riskometer||f.stars?`<div class="m" style="white-space:normal">${f.riskometer?`Fund risk: ${esc(f.riskometer)}`:''}${f.riskometer&&f.stars?' · ':''}${f.stars?`${f.stars} of 5 stars${f.stars_by?` (${esc(f.stars_by)})`:''}`:''}</div>`:''}</div><div class="r"><b>${lakh(f.value)}</b>${f.gain!=null?`<span class="tag t-${f.gain<0?'r':'g'}">${f.gain<0?'−':'+'}${inr(Math.abs(f.gain))} (${f.gain_pct<0?'−':'+'}${Math.abs(f.gain_pct).toFixed(1)}%)</span>`:''}</div></div>`).join('')}</div>`;continue}
+  arr.sort((a,b)=>(b.edge==='r')-(a.edge==='r')||(b.edge==='a')-(a.edge==='a')||(b.value||0)-(a.value||0));
+  const t=arr.reduce((s,i)=>s+(i.value||0),0),wy=arr.filter(i=>i.yieldPct!=null);
+  const y=wy.length?wy.reduce((s,i)=>s+i.yieldPct*(i.value||0),0)/Math.max(1,wy.reduce((s,i)=>s+(i.value||0),0)):null;
+  h+=`<div class="grp"><b>${CAT[c]||c} · ${arr.length}</b><span>${lakh(t)}${y!=null&&['bond','ptc','invoice','fd','policy','taxfree'].includes(c)?' · '+pct(y,1):''}</span></div><div class="list">${arr.map(card).join('')}</div>`}
+ $('#invList').innerHTML=h||'<div class="empty">Nothing here.</div>'}
+
+function spark(v){if(!v||v.length<2)return '';const mn=Math.min(...v),mx=Math.max(...v),w=300,h=56;
+ const pts=v.map((x,k)=>`${(k/(v.length-1)*w).toFixed(1)},${(h-4-(x-mn)/(mx-mn||1)*(h-8)).toFixed(1)}`).join(' ');
+ const c=v[v.length-1]>=v[0]?'#1d8a4e':'#c8281d';return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${c}" stroke-width="2.2" points="${pts}"/></svg>`}
+
+function detail(id){
+ const i=D.inv.find(x=>x.id===id);if(!i)return;
+ const kv=[];const add=(k,v)=>{if(v!=null&&v!=='')kv.push(`<dt>${k}</dt><dd>${v}</dd>`)};
+ if(i.debt){
+  add('Invested',inr(i.invested));add('Value now',inr(i.value));
+  add('Coupon',i.coupon?pct(i.coupon*100):null);if(i.expected_net)add('Expected back',inr(i.expected_net));
+  if(i.category==='policy'||i.market_linked){if(i.growth_rate)add('Valued at',pct(i.growth_rate*100)+' a year from purchase');add('Value last read',inr(i.value_site)+' on '+fdl(i.value_date))}
+  add('Bought',fdl(i.purchase_date));const dl=days(i.maturity);add('Matures',i.maturity?fdl(i.maturity)+(dl!=null?` <span class="muted">(${dl>=0?dl+' days':(-dl)+' days ago'})</span>`:''):null);
+  add('Payout',i.payout?(i.payout.freq==='bullet'?'at maturity':esc(i.payout.freq)+(i.payout.day?', on day '+i.payout.day:'')):null);
+  add('Platform',esc(i.platform));add('Demat',i.demat&&i.demat!=='—'?esc(i.demat):null);add(i.deal_id?'Deal ID':'ISIN',esc(i.deal_id||i.isin));
+ }else{
+  add('Value now',inr(i.value));if(i.pf){add('Price',i.pf.price!=null?'₹'+i.pf.price.toLocaleString('en-IN')+' <span class="muted">('+fd(i.pf.price_date)+')</span>':null);
+   add('1 month',i.pf.r1m!=null?pct(i.pf.r1m,1):null);add('3 months',i.pf.r3m!=null?pct(i.pf.r3m,1):null);add('1 year',i.pf.r1y!=null?pct(i.pf.r1y,1):null)}
+  add('Platform',esc(i.platform));add('Owner',esc(i.owner));add('Risk (platform)',esc(i.risk));
+ }
+ const rk=i.rk,ir=i.ir;
+ let risk='';if(i.debt){const t=rk?rTone(rk.rating):i.tone;
+  risk=`<h2 class="sec">Safety</h2><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="tag t-${t}" style="font-size:15px;padding:3px 10px">${esc(rk?rk.rating:(cleanR(i.rating)||i.rating||'Unrated'))}</span> <b>${TONEWORD[t]}</b></div></div>${rk?`<div class="muted" style="margin-top:4px">${esc(rk.why)}</div>`:''}
+  ${rk?`<dl class="kv" style="margin-top:10px"><dt>Chance of default a year</dt><dd>${pct(rk.pd,2)}</dd><dt>Return before tax</dt><dd>${pct(rk.yield)}</dd><dt>Return after tax</dt><dd>${pct(rk.post_tax)}</dd></dl>`:''}
+  ${i.rating&&rk&&cleanR(i.rating)!==rk.rating?`<div class="muted" style="margin-top:6px">Platform rating: ${esc(i.rating)}</div>`:''}</div>`}
+ let perf='';if(ir&&i.debt)perf=`<h2 class="sec">Returns so far</h2><div class="card"><dl class="kv"><dt>Received</dt><dd>${inr(ir.received)}</dd><dt>IRR achieved</dt><dd>${ir.irr!=null?pct(ir.irr):'<span class="muted">too early</span>'}</dd><dt>Expected IRR</dt><dd>${pct(ir.expected_irr)}</dd></dl>${ir.irr==null&&ir.basis?`<div class="muted" style="margin-top:6px">${esc(ir.basis)}</div>`:''}</div>`;
+ const ps=(i.pays||[]).slice().sort((a,b)=>b.due.localeCompare(a.due));
+ const ST={received:['g','Received'],missing:['r','Missing'],amount_differs:['a','Differs'],waiting:['n','Due soon'],not_checked:['n','Not checked'],none:['n','—']};
+ const pay=ps.length?`<h2 class="sec">Payments <small>${ps.filter(p=>p.status==='received').length} of ${ps.length} received</small></h2><div class="list">${ps.slice(0,24).map(p=>{const s=ST[p.status]||['n',p.status];
+  return `<div class="item"><span class="edge e-${s[0]==='n'?'n':s[0]}"></span><div class="main"><div class="t" style="font-weight:500">${fdl(p.due)}</div><div class="m">${p.got_date&&p.got_date!==p.due?'arrived '+fd(p.got_date)+' · ':''}expected ${inr(p.expected)}</div></div><div class="r"><b>${p.got!=null?inr(p.got):'—'}</b><span class="tag t-${s[0]}">${s[1]}</span></div></div>`}).join('')}</div>`:'';
+ dlg(`<div class="shead"><div><div class="muted">${CAT1[i.category]||''}${i.inPool?' · in the '+poolN():''}</div><h2>${esc(i.name)}</h2></div><button class="x" onclick="dlgClose()">✕</button></div>
+ ${i.flags.length?`<div style="margin-bottom:8px">${i.flags.map(f=>`<span class="tag t-${f[0]}" style="font-size:14px;padding:3px 9px">${esc(f[1])}</span>`).join('')}</div>`:''}
+ ${i.pf&&i.pf.spark?`<div class="card">${spark(i.pf.spark)}<div class="muted">last 12 months</div></div>`:''}
+ <div class="card"><dl class="kv">${kv.join('')}</dl></div>${risk}${perf}${pay}
+ ${i.notes?`<div class="card muted">${esc(i.notes)}</div>`:''}
+ <button class="btn sec" onclick="location.href='full.html#portfolio'">Edit in full view</button>`)}
+
+/* ---------- Payments ---------- */
+let payView='problems';
+function payments(){
+ const C=D.C,el=$('#s-pay'),rows=C.rows||[];
+ const S=C.summary||{};let ok=0,miss=0,diff=0,n=0,exp=0,got=0;
+ for(const k in S){ok+=S[k].ok||0;miss+=S[k].missing||0;diff+=S[k].differs||0;n+=S[k].n||0}
+ const groups={problems:rows.filter(r=>r.status==='missing'||r.status==='amount_differs'),upcoming:(C.upcoming||[]).map(u=>({...u,status:'waiting'})),received:rows.filter(r=>r.status==='received')};
+ const L=groups[payView].slice().sort((a,b)=>payView==='upcoming'?a.due.localeCompare(b.due):b.due.localeCompare(a.due));
+ const ST={received:['g','Received'],missing:['r','Missing'],amount_differs:['a','Differs'],waiting:['b','Due']};
+ el.innerHTML=`<div class="top"><div><h1>Payments</h1><div class="sub">bank statements ${fd(C.from)} – ${fd(C.to)}</div></div><button class="hbtn" onclick="addStatement()">+ Statement</button></div>
+ <div class="grid2"><div class="stat g"><div class="lbl">Received</div><div class="v">${ok}</div><div class="s">of ${n} expected</div></div>
+  <div class="stat ${miss?'r':'g'}"><div class="lbl">Missing</div><div class="v">${miss}</div><div class="s">${diff?diff+' with a different amount':'none differ'}</div></div></div>
+ <div class="seg">${[['problems','Problems'],['upcoming','Coming'],['received','Received']].map(([k,t])=>`<button class="${payView===k?'on':''}" onclick="payView='${k}';payments()">${t} ${groups[k].length}</button>`).join('')}</div>
+ <div class="list">${L.length?L.slice(0,120).map(r=>{const s=ST[r.status]||['n',r.status];const h=r.hid&&D.inv.find(x=>x.id===r.hid);
+  return `<div class="item ${h?'tap':''}" ${h?`onclick="detail('${r.hid}')"`:''}><span class="edge e-${s[0]==='b'?'n':s[0]}"></span><div class="main"><div class="t">${esc(r.name)}</div><div class="m">${payView==='upcoming'?'due ':''}${fdl(r.due)}${r.status==='amount_differs'?' · expected '+inr(r.expected):''}${r.status==='missing'&&r.basis?' · '+esc(r.basis):''}</div></div>
+  <div class="r"><b>${inr(r.got??r.expected)}</b><span class="tag t-${s[0]}">${s[1]}${r.via_sms?' · SMS':''}</span></div></div>`}).join(''):`<div class="empty">${payView==='problems'?'✅ No problems. Every expected payment arrived.':'Nothing here.'}</div>`}</div>
+ <h2 class="sec">Statements in the app</h2>
+ <div class="list">${(C.on_file||[]).map(s=>`<div class="item"><div class="ic" style="background:#f0f2f6">🏦</div><div class="main"><div class="t">${esc(s.bank)}</div><div class="m">${fd(s.from)} – ${fd(s.to)} · ${s.n} entries</div></div></div>`).join('')||'<div class="empty">No statements yet.</div>'}</div>
+ <button class="btn" onclick="pasteSms()">Paste a bank SMS</button>
+ <button class="btn sec" onclick="addSms()">Update from the bank SMS file</button>
+ <button class="btn sec" onclick="smsHelp()">How to set up bank SMS</button>
+ <button class="btn sec" onclick="addStatement()">Add a bank statement (PDF)</button>
+ <div class="ft">Payments marked SMS come from your bank's alerts and are confirmed when you add the statement. Add your latest statement each month. Earlier ones stay in the app, so only the new months are needed.</div>`}
+
+let PDFJS=null;
+async function pdfToText(data){
+ if(!PDFJS){PDFJS=await import('./vendor/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs'}
+ let doc,password;
+ for(;;){try{doc=await PDFJS.getDocument({data:data.slice(),password}).promise;break}
+  catch(e){if(e.name!=='PasswordException')throw new Error('Could not read this PDF: '+e.message);
+   password=prompt(e.code===2?'Wrong password. Try again:':'This PDF has a password. Enter it:');if(password==null)throw new Error('PDF not opened')}}
+ const out=[];
+ for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();const rows=[];
+  for(const it of tc.items){if(!it.str||!it.str.trim())continue;const x=it.transform[4],y=it.transform[5];
+   let r=rows.find(r=>Math.abs(r.y-y)<2.5);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,w:it.width,s:it.str})}
+  rows.sort((a,b)=>b.y-a.y);
+  for(const r of rows){r.items.sort((a,b)=>a.x-b.x);let line='',end=null;
+   for(const it of r.items){if(end!==null)line+=(it.x-end>8?'   ':(it.x-end>1?' ':''));line+=it.s;end=it.x+it.w}out.push(line)}}
+ return out.join('\n')}
+function pick(accept,multiple){return new Promise(ok=>{let i=document.getElementById('pk');if(i)i.remove();i=document.createElement('input');i.type='file';i.id='pk';if(multiple)i.multiple=true;
+ i.style.cssText='position:fixed;left:-1000px;opacity:0';document.body.appendChild(i);let d=false;const g=()=>{if(d)return;d=true;ok([...(i.files||[])])};i.addEventListener('change',g);i.addEventListener('input',g);i.click()})}
+async function addStatement(){
+ const fs=await pick('.pdf,.csv,.txt',true);if(!fs.length)return;
+ dlg(`<div class="shead"><h2>Reading statement…</h2></div><div class="loading">Reading ${fs.length} file${fs.length>1?'s':''} and checking every payment. This takes a few seconds.</div>`);
+ try{const texts=[];for(const f of fs){const b=new Uint8Array(await f.arrayBuffer());texts.push(/\.pdf$/i.test(f.name)||(b[0]===0x25&&b[1]===0x50)?await pdfToText(b):new TextDecoder().decode(b))}
+  const r=await api('/api/check',{texts});if(r.error)throw new Error(r.error);
+  await load();render();payView='problems';go('pay');
+  dlg(`<div class="shead"><h2>✓ Statement added</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${(r.notes||[]).map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</div><button class="btn" onclick="dlgClose()">See payments</button>`);
+ }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
+
+function pasteSms(){dlg(`<div class="shead"><h2>Paste bank SMS</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <p class="muted" style="margin:0 4px 8px">In Messages, press and hold the bank's SMS → Copy. Then tap the box below → Paste. You can paste several, with an empty line between them.</p>
+ <textarea id="smsBox" style="width:100%;min-height:160px;border:0;border-radius:12px;padding:12px;font:15px -apple-system,sans-serif" placeholder="Paste the SMS here"></textarea>
+ <button class="btn" onclick="savePasted()">Add these payments</button>`);setTimeout(()=>$('#smsBox').focus(),300)}
+async function savePasted(){const t=$('#smsBox').value.trim();if(!t){toast('Paste an SMS first');return}
+ const now=new Date().toISOString().slice(0,10);
+ const text=t.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>`=== ${now} | pasted\n${b}\n`).join('');
+ try{const r=await api('/api/sms',{text});await load();render();
+  dlg(`<div class="shead"><h2>${r.new?'✓ Added':'Nothing new'}</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${r.new?`${r.new} SMS added (${r.credits} credit${r.credits===1?'':'s'}).`:'These SMSes were already in the app, or they are not credit/debit alerts.'}</div><button class="btn" onclick="dlgClose();payView='received';go('pay')">See payments</button>`)
+ }catch(e){toast(e.message)}}
+function smsHelp(){dlg(`<div class="shead"><h2>Set up bank SMS</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <div class="card"><b>1. Save the bank's SMS sender as a contact</b><p class="muted" style="margin:4px 0 0">When a bank SMS arrives, open it, tap the sender at the top (for example AX-SBIINB or VM-ICICIT) → Info → Create New Contact. Name it "SBI Alerts" or "ICICI Alerts". If the bank uses other senders too (AX-, VM-, JD-…), add each as another number on the same contact.</p></div>
+ <div class="card"><b>2. Make the automation</b><p class="muted" style="margin:4px 0 0">Shortcuts → Automation → + → Message. Sender: pick your bank contacts. Message Contains: <b>credited</b>. Choose Run Immediately and switch off Notify When Run → Next → New Blank Automation.</p></div>
+ <div class="card"><b>3. Add two actions</b><p class="muted" style="margin:4px 0 0"><b>Text</b>: type <code>=== </code>, tap Current Date, type <code> | </code>, tap Shortcut Input → Sender; new line; Shortcut Input → Content.<br><b>Append to Text File</b>: file path <code>bank_sms.txt</code>, Make New Line on → Done.</p></div>
+ <div class="card"><b>4. Use it</b><p class="muted" style="margin:4px 0 0">Payments → Update from bank SMS → iCloud Drive → Shortcuts → bank_sms.txt. The Mac reads the same file by itself when you press Check.</p></div>`)}
+async function addSms(){
+ const fs=await pick('.txt',false);if(!fs.length)return;
+ dlg(`<div class="shead"><h2>Reading bank SMS…</h2></div><div class="loading">Matching the alerts with your expected payments.</div>`);
+ try{const r=await api('/api/sms',{text:await fs[0].text()});await load();render();
+  const n=(D.C.rows||[]).filter(x=>x.via_sms).length;
+  dlg(`<div class="shead"><h2>✓ Bank SMS updated</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card"><p style="margin:0">${r.new} new alert${r.new===1?'':'s'} (${r.credits} credit${r.credits===1?'':'s'}). ${n} payment${n===1?' is':'s are'} now ticked from SMS.</p><p class="muted">They are confirmed when you add next month's statement.</p></div><button class="btn" onclick="dlgClose();payView='received';go('pay')">See payments</button>`)
+ }catch(e){dlg(`<div class="shead"><h2>Could not read it</h2><button class="x" onclick="dlgClose()">✕</button></div><div class="card">${esc(e.message)}</div>`)}}
+
+/* ---------- buys and sells ---------- */
+const PLATS=['altGraaf','Grip','Wint Wealth','Digifinn','Stable Money','Zerodha','360 ONE','Groww','Jiraaf','Aspero'];
+let TR=null;
+function tradeStart(side){dlg(`<div class="shead"><h2>Add a buy or sell</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <p class="muted" style="margin:0 4px 8px">Copy the SMS or email from your broker or the platform (press and hold → Copy) and paste it here. I'll fill in the form for you to check.</p>
+ <textarea id="trBox" style="width:100%;min-height:130px;border:0;border-radius:12px;padding:12px;font:15px -apple-system,sans-serif" placeholder="Paste the SMS or email here"></textarea>
+ <button class="btn" onclick="tradeRead()">Read it</button>
+ <button class="btn sec" onclick="tradeForm({side:'${side||'buy'}'})">Fill in myself</button>
+ <button class="btn sec" onclick="tradesSync()">Update from iCloud (trades from the Mac)</button>
+ <button class="btn sec" onclick="tradeHelp()">How it reaches the Mac</button>`)}
+async function tradeRead(){const t=$('#trBox').value.trim();if(!t){toast('Paste an SMS or email first');return}
+ try{const g=await api('/api/trade/parse',{text:t});g.raw=t;tradeForm(g);if(!g.side||!g.amount)toast('Please fill in what I could not read')}catch(e){toast(e.message)}}
+function tradeForm(g){TR=g=g||{};const side=g.side||'buy';
+ const act=(D.H.holdings||[]).filter(h=>h.status!=='closed').sort((a,b)=>a.name.localeCompare(b.name));
+ const sel=g.hid||g.match||'';
+ const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(l)}</option>`).join('');
+ const inp='width:100%;border:0;border-radius:10px;padding:10px;font:16px -apple-system,sans-serif;background:#fff;margin-top:4px';
+ const L=(t,h,cls)=>`<label class="${cls||''}" style="display:block;margin:0 0 10px;font-size:14px;color:var(--muted)">${t}${h}</label>`;
+ dlg(`<div class="shead"><h2>${side==='sell'?'Sold':'Bought'}</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <div class="seg"><button id="trB" class="${side==='buy'?'on':''}" onclick="TR.side='buy';tradeForm(tradeVals())">Buy</button><button id="trS" class="${side==='sell'?'on':''}" onclick="TR.side='sell';tradeForm(tradeVals())">Sell</button></div>
+ ${L('Investment',`<select id="trH" style="${inp}" onchange="trSw()">${side==='buy'?'<option value="">➕ New investment</option>':'<option value="">Pick one…</option>'}${opt(act.map(h=>[h.id,h.name+' · '+(h.platform||'')]),sel)}</select>`)}
+ ${L('Amount ₹'+(side==='sell'?' received':' invested'),`<input id="trAmt" type="number" inputmode="decimal" step="0.01" style="${inp}" value="${g.amount??''}">`)}
+ ${L('Date',`<input id="trDate" type="date" style="${inp}" value="${g.date||new Date().toLocaleDateString('en-CA')}">`)}
+ ${side==='sell'?L('',`<span style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:16px"><input id="trAll" type="checkbox" ${g.all===false?'':'checked'} style="width:22px;height:22px"> Sold all of it</span>`):''}
+ <div id="trNew">
+  ${L('Name',`<input id="trName" style="${inp}" value="${esc(g.name||'')}" placeholder="e.g. altGraaf IDPS0512 (altSmart)">`)}
+  ${L('Type',`<select id="trCat" style="${inp}" onchange="trSw()">${opt(Object.entries(CAT1),g.category||(g.deal_id?'invoice':'bond'))}</select>`)}
+  ${L('Platform',`<input id="trPlat" list="trPl" style="${inp}" value="${esc(g.platform||'')}"><datalist id="trPl">${PLATS.map(p=>`<option>${p}`).join('')}</datalist>`)}
+  ${L('Rate % a year',`<input id="trCpn" type="number" inputmode="decimal" step="0.01" style="${inp}" value="${g.coupon??''}">`,'trFi')}
+  ${L('Matures / repaid on',`<input id="trMat" type="date" style="${inp}" value="${g.maturity||''}">`,'trFi')}
+  ${L('Pays',`<select id="trFreq" style="${inp}">${opt([['monthly','Monthly'],['quarterly','Quarterly'],['annual','Yearly'],['bullet','All at maturity']],g.payout_freq||(g.category==='invoice'||g.deal_id?'bullet':'monthly'))}</select>`,'trFi trNoInv')}
+  ${L('Pay day of month (blank = same day as bought)',`<input id="trDay" type="number" min="1" max="31" style="${inp}" value="">`,'trFi trNoInv')}
+  ${L('Expected repayment ₹ (optional)',`<input id="trExp" type="number" step="0.01" style="${inp}" value="">`,'trFi trInv')}
+  ${L('Deal ID / ISIN',`<input id="trId" style="${inp}" value="${esc(g.deal_id||g.isin||'')}">`,'trFi')}
+  ${L('Rating',`<input id="trRat" style="${inp}" value="${esc(g.rating||'')}" placeholder="e.g. A+ (blank if unrated)">`,'trFi trNoInv')}
+  ${L('NSE symbol',`<input id="trSym" style="${inp}" value="${esc(g.symbol||'')}">`,'trEq')}
+  ${L('AMFI scheme code (mutual funds, optional)',`<input id="trMf" style="${inp}" value="">`,'trMfOnly')}
+ </div>
+ ${g.raw?`<div class="muted" style="margin:0 4px 8px;white-space:pre-wrap;max-height:90px;overflow:auto">From: ${esc(g.raw.slice(0,300))}</div>`:''}
+ <button class="btn" onclick="tradeSave()">Save to my portfolio</button>`);trSw()}
+function trSw(){const nw=!$('#trH').value&&(TR.side||'buy')==='buy';$('#trNew').style.display=nw?'':'none';if(!nw)return;
+ const c=$('#trCat').value,eq=['stock','etf','mf','reit','invit'].includes(c);
+ document.querySelectorAll('.trFi').forEach(e=>e.style.display=eq?'none':'');document.querySelectorAll('.trEq').forEach(e=>e.style.display=eq&&c!=='mf'?'':'none');
+ document.querySelectorAll('.trMfOnly').forEach(e=>e.style.display=c==='mf'?'':'none');
+ if(!eq){document.querySelectorAll('.trInv').forEach(e=>e.style.display=c==='invoice'?'':'none');document.querySelectorAll('.trNoInv').forEach(e=>e.style.display=c==='invoice'?'none':'')}}
+function tradeVals(){const v=s=>($(s)?$(s).value.trim():''),n=s=>v(s)===''?null:Number(v(s));
+ return {...TR,hid:v('#trH')||null,match:v('#trH')||null,amount:n('#trAmt'),date:v('#trDate'),all:$('#trAll')?$('#trAll').checked:true,name:v('#trName')||TR.name,
+  category:v('#trCat')||TR.category,platform:v('#trPlat')||TR.platform,coupon:n('#trCpn'),maturity:v('#trMat')||null,payout_freq:v('#trFreq')||null,
+  deal_id:v('#trId')||null,symbol:v('#trSym')||null,rating:v('#trRat')||null,_day:n('#trDay'),_exp:n('#trExp'),_mf:n('#trMf')}}
+async function tradeSave(){const g=tradeVals();
+ if(!g.amount){toast('Enter the amount');return}
+ const tr={side:g.side||'buy',date:g.date,amount:g.amount,platform:g.platform||null,hid:g.hid,raw:TR.raw||null};
+ if(tr.side==='sell'){if(!g.hid){toast('Pick the investment you sold');return}tr.all=g.all}
+ else if(!g.hid){if(!g.name){toast('Give it a name');return}
+  const c=g.category,h={name:g.name,category:c,platform:g.platform||''};
+  if(['stock','etf','mf','reit','invit'].includes(c)){if(g.symbol)h.symbol=g.symbol.toUpperCase();if(g._mf)h.mf_code=g._mf}
+  else{if(g.coupon!=null)h.coupon=g.coupon/100;if(g.maturity)h.maturity=g.maturity;if(g.rating)h.rating=g.rating;
+   if(c==='invoice'){if(g.deal_id)h.deal_id=g.deal_id.toUpperCase();if(g._exp)h.expected_net=g._exp;const m=(g.name||'').match(/\((alt\w+)\)/i);if(m)h.product=m[1]}
+   else{if(g.deal_id)h.isin=g.deal_id.toUpperCase();h.payout={freq:g.payout_freq||'monthly'};const day=g._day||(g.date?+g.date.slice(8,10):null);if(day&&h.payout.freq!=='bullet')h.payout.day=day}}
+  tr.holding=h}
+ try{const r=await api('/api/trade',tr);await load();render();
+  window._trBlock=r;
+  dlg(`<div class="shead"><h2>✓ ${r.status==='already'?'Already in':'Saved'}</h2><button class="x" onclick="dlgClose()">✕</button></div>
+  <div class="card"><b>${esc(r.holding?r.holding.name:'')}</b><div class="muted">${{added:'Added to your portfolio',['bought more']:'Bought more',sold:'Marked sold',['sold part']:'Part sold'}[r.status]||''} · ${inr(tr.amount)} · ${fdl(tr.date)}</div></div>
+  <button class="btn" onclick="tradeShare()">Send to the Mac</button>
+  <p class="muted" style="margin:0 4px 10px">Tap <b>Save to Files</b> → <b>iCloud Drive</b> → <b>Shortcuts</b> → Save. The Mac adds it by itself the next time you open the app there.</p>
+  <button class="btn sec" onclick="dlgClose();${r.holding?`detail('${r.holding.id}')`:''}">Done</button>`)
+ }catch(e){toast(e.message)}}
+async function tradeShare(){const r=window._trBlock;if(!r)return;
+ const f=new File([r.block],r.file,{type:'text/plain'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('Sent. The Mac picks it up from iCloud Drive.');return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=r.file;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),2000)}
+async function tradesSync(){const fs=await pick('.txt',true);if(!fs.length)return;
+ try{const texts=[];for(const f of fs)texts.push(await f.text());
+  const r=await api('/api/trades/take_in',{texts});await load();render();tradeResult(r)}catch(e){toast(e.message)}}
+function tradeResult(r){window._trRev=r.review||[];
+ dlg(`<div class="shead"><h2>${r.applied.length?'✓ '+r.applied.length+' trade'+(r.applied.length>1?'s':'')+' added':'No new trades'}</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ ${r.applied.length?`<div class="list">${r.applied.map(a=>`<div class="item"><div class="main"><div class="t">${esc(a.name)}</div><div class="m">${esc(a.status)} · ${fdl(a.date)}</div></div><div class="r"><b>${inr(a.amount)}</b></div></div>`).join('')}</div>`:''}
+ ${r.already?`<p class="muted" style="margin:0 4px 10px">${r.already} already in the app.</p>`:''}
+ ${(r.errors||[]).map(e=>`<div class="card muted">${esc(e)}</div>`).join('')}
+ ${window._trRev.length?`<h2 class="sec">Broker SMSes to check</h2><div class="list">${window._trRev.map((g,k)=>`<div class="item"><div class="main"><div class="t">${g.side==='sell'?'Sold':'Bought'} ${esc(g.name||'')}</div><div class="m" style="white-space:normal">${esc(g.raw.slice(0,140))}</div></div><div class="r"><b>${inr(g.amount)}</b><span><a href="#" onclick="tradeForm(window._trRev[${k}]);return false">Add</a> · <a href="#" onclick="tradeIgnore(${k});return false">Ignore</a></span></div></div>`).join('')}</div>`:''}`)}
+async function tradeIgnore(k){await api('/api/trade/dismiss',{raw:window._trRev[k].raw});window._trRev.splice(k,1);tradeResult({applied:[],already:0,review:window._trRev,errors:[]})}
+function tradeHelp(){dlg(`<div class="shead"><h2>Buys and sells on both devices</h2><button class="x" onclick="dlgClose()">✕</button></div>
+ <div class="card"><b>On this iPhone</b><p class="muted" style="margin:4px 0 0">Add a buy or sell → paste the SMS or email (or fill the form) → Save. It shows here at once.</p></div>
+ <div class="card"><b>To the Mac</b><p class="muted" style="margin:4px 0 0">After saving, tap Send to the Mac → Save to Files → iCloud Drive → <b>Shortcuts</b> folder. The Mac reads that folder every time you open the app there.</p></div>
+ <div class="card"><b>From the Mac</b><p class="muted" style="margin:4px 0 0">Buys and sells added on the Mac go to iCloud Drive → Shortcuts → portfolio_trades.txt. Here: Add a buy or sell → Update from iCloud → pick that file (and any trade- files). Taking in the same file twice changes nothing.</p></div>
+ <div class="card"><b>Optional: catch broker SMSes by themselves</b><p class="muted" style="margin:4px 0 0">Same as the bank SMS automation: Shortcuts → Automation → + → Message. Sender: your broker / platform contacts (e.g. Zerodha, altGraaf, CDSL). Message Contains: <b>bought</b> (make more for <b>sold</b>, <b>allotted</b>, <b>invested</b>). Run Immediately. Actions: <b>Text</b> (<code>=== </code> Current Date <code> | </code> Sender, new line, Content) → <b>Append to Text File</b> <code>portfolio_trades.txt</code>. They appear under "Broker SMSes to check" when you update from iCloud, for you to confirm. altGraaf needs an OTP to log in, so the app never logs in there: the SMS or email is how its deals get in.</p></div>`)}
+
+/* ---------- Risk & plan ---------- */
+async function freshDeals(X){X=X||{};try{const r=await fetch('deals/latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return X;const j=await r.json();
+ if(j&&j.checked_at&&(!X.checked_at||j.checked_at>X.checked_at))return {...X,...j,can_refresh:X.can_refresh,alerts_on:X.alerts_on,ntfy_topic:X.ntfy_topic,email:X.email,email_ready:X.email_ready};}catch(e){}return X}
+function dealsHTML(){const X=D.DL||{},L=X.deals||[],S=L.filter(d=>d.fit==='short'),Q=L.filter(d=>d.fit==='liquid');
+ const when=X.checked_at?new Date(X.checked_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+ const row=d=>`<div class="item tap" onclick="window.open('${esc(d.url)}','_blank')"><span class="edge e-${rTone(d.notch)}"></span><div class="main"><div class="t">${d.new?'<span class="tag t-b">NEW</span>':''}${esc(d.name)}</div><div class="m">${esc(d.platform)} · ${d.days==null?'':d.days<=120?d.days+' days':Math.round(d.days/30.4)+' months'}${d.secured?' · secured':''}${d.sell_anytime?' · sell anytime':''}</div><div style="margin-top:4px"><span class="tag t-${rTone(d.notch)}">${esc(d.notch)}</span></div></div><div class="r"><b>${d.yield!=null?d.yield+'%':'—'}</b></div><span class="chev">›</span></div>`;
+ return `<h2 class="sec">New deals for idle money <small>${when?'as of '+esc(when):'not read yet'}</small></h2>
+ <div class="list">${S.map(row).join('')||`<div class="empty">No deal rated A or better with money back within ${(X.criteria||{}).deal_max_days||95} days right now. Your Mac checks every 30 minutes and sends an alert when one appears.</div>`}</div>
+ ${Q.length?`<div class="grp"><b>Exceptional: A+ or better, 12%+, secured, sell anytime</b><span>${Q.length}</span></div><div class="list">${Q.slice(0,8).map(row).join('')}</div>`:''}
+ <p class="muted" style="margin:0 4px 10px">Refreshed every day at noon when the phone is online (otherwise from your last copy of data from the Mac). Tap a deal to open it on the platform.</p>`}
+function plan(){
+ const R=D.R,rp=R.pool||{},tg=R.target||{},pl=R.plan||{},el=$('#s-plan');
+ const ladder=['AAA','AA','A+','A','A-','BBB+','BBB','BBB-','BB'];
+ const near=r=>{const i=NOTCH.indexOf(r);let best=0,bd=99;ladder.forEach((l,k)=>{const d=Math.abs(NOTCH.indexOf(l)-i);if(d<bd){bd=d;best=k}});return best};
+ const pi=near(rp.rating),li=near(tg.rating);
+ const col=l=>{const t=rTone(l);return t==='g'?'background:var(--greenbg);color:var(--green)':t==='a'?'background:var(--amberbg);color:var(--amber)':'background:var(--redbg);color:var(--red)'};
+ const opp=((D.V&&D.V.opportunities&&D.V.opportunities.items)||[]).slice().sort((a,b)=>{const ia=NOTCH.indexOf(cleanR(a.rating)),ib=NOTCH.indexOf(cleanR(b.rating));return (ia<0?20:ia)-(ib<0?20:ib)||(b.yield||0)-(a.yield||0)}).slice(0,10);
+ const fr=R.frontier||[];
+ el.innerHTML=`<div class="top"><div><h1>Risk &amp; plan</h1><div class="sub">for the ${poolN()}</div></div></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Pool risk level</b><span class="tag t-${rTone(rp.rating)}" style="font-size:16px;padding:3px 10px">${esc(rp.rating)}</span></div>
+  <div class="ladder">${ladder.map((l,k)=>`<div class="${k===pi?'pool':''} ${k===li?'lim':''}" style="${col(l)}">${l}</div>`).join('')}</div>
+  <div class="muted">Black box: your pool now. Blue line: your limit (${esc(tg.rating)}). Chance of a default in a year ${pct(rp.pd,2)}; expected loss ${inr(rp.expected_loss)} a year.${rp.in_funds?` The ${lakh(rp.in_funds)} in Grip sweep funds counts as having no default risk, but its value moves with the market. Leaving it out, the pool is ${esc(rp.rating_no_funds)}.`:''}</div></div>
+ <div class="card"><div style="display:flex;justify-content:space-between"><b>Return after tax</b><b class="${rp.post_tax>=tg.post_tax?'pos':''}" style="color:${rp.post_tax>=tg.post_tax?'var(--green)':'var(--amber)'}">${pct(rp.post_tax)}</b></div>
+  <div class="meter"><i style="width:${Math.min(100,rp.post_tax/12*100)}%;background:${rp.post_tax>=tg.post_tax?'var(--green)':'#e39a14'}"></i><span class="mk" style="left:${tg.post_tax/12*100}%"></span></div>
+  <div class="scale"><span>0%</span><span>target ${pct(tg.post_tax,0)}</span><span>12%</span></div>
+  <div class="muted" style="margin-top:6px">${pct(rp.yield)} before tax. Reaching ${pct(tg.post_tax,0)} after tax needs ${pct(tg.pre_tax_needed)} before tax. The money waiting in the bank pulls this down.</div></div>
+ <h2 class="sec">Where to put the next ${lakh(pl.available)}</h2>
+ <div class="list">${(pl.items||[]).map(x=>`<div class="item"><span class="edge e-${rTone(x.rating)}"></span><div class="main"><div class="t" style="white-space:normal">${esc(x.bucket)}</div><div class="m" style="white-space:normal">${esc(x.why)}</div><div style="margin-top:4px"><span class="tag t-${rTone(x.rating)}">${esc(x.rating)}</span><span class="tag t-n">${pct(x.yield*100)} before tax</span></div></div><div class="r"><b>${lakh(x.amount)}</b></div></div>`).join('')||'<div class="empty">Nothing waiting to invest.</div>'}</div>
+ <div class="muted" style="margin:-4px 4px 8px">${lakh(pl.idle)} waiting now + ${lakh(pl.coming)} coming in 30 days. Risk after this plan: ${esc(pl.rating_after||'—')}. altGraaf deals: ${lakh(pl.altgraaf_now)} of your ${lakh(pl.altgraaf_target)} target.</div>
+ <h2 class="sec">Return after tax at each risk level</h2>
+ <div class="list">${fr.map(f=>`<div class="item" style="${f.level===tg.rating?'background:#eef5ff':''}"><span class="tag t-${rTone(f.level)}" style="min-width:44px;text-align:center">${esc(f.level)}</span><div class="main"><div class="m" style="white-space:normal">${Object.entries(f.mix||{}).map(([k,v])=>v+'% '+esc(k.split('(')[0].trim())).join(' + ')}</div></div><div class="r"><b>${pct(f.post_tax)}</b></div></div>`).join('')}</div>
+ <h2 class="sec">Biggest issuers <small>limit ${lakh(R.settings.issuer_cap)} each</small></h2>
+ <div class="list">${(R.issuers||[]).slice(0,10).map(x=>`<div class="item"><span class="edge e-${x.over?'a':'g'}"></span><div class="main"><div class="t">${esc(x.name)}</div><div class="meter" style="margin:6px 0 0;height:6px"><i style="width:${Math.min(100,x.pct*4)}%;background:${x.over?'#e39a14':'var(--green)'}"></i></div></div><div class="r"><b>${lakh(x.value)}</b><span>${pct(x.pct,1)}${x.over?' · over':''}</span></div></div>`).join('')}</div>
+ ${dealsHTML()}
+ <h2 class="sec">Opportunities, safest first <small>${D.V&&D.V.opportunities?'read '+esc(D.V.opportunities.read_at||''):''}</small></h2>
+ <div class="list">${opp.map(o=>`<div class="item ${o.url?'tap':''}" ${o.url?`onclick="window.open('${esc(o.url)}','_blank')"`:''}><span class="edge e-${rTone(o.rating)}"></span><div class="main"><div class="t">${esc(o.name)}</div><div class="m">${esc(o.platform)}${o.tenure_months?' · '+o.tenure_months+' months':''}${o.min_invest?' · min '+lakh(o.min_invest):''}</div><div style="margin-top:4px"><span class="tag t-${rTone(o.rating)}">${esc(cleanR(o.rating)||o.rating||'Unrated')}</span></div></div><div class="r"><b>${o.yield!=null?pct(o.yield,2):'—'}</b></div></div>`).join('')||'<div class="empty">No opportunities read yet.</div>'}</div>
+ <div class="ft">Opportunities are refreshed when Claude reads the sites on the Mac. Just looking: this app never invests.</div>`}
+
+/* ---------- More ---------- */
+function more(){
+ const T=D.T,el=$('#s-more'),s=T?T.summary:{};
+ el.innerHTML=`<div class="top"><div><h1>More</h1></div></div>
+ ${T?`<h2 class="sec">Tax · FY ${esc(T.fy)} <small>so far</small></h2>
+ <div class="grid2"><div class="stat"><div class="lbl">Taxable at your slab</div><div class="v">${lakh(s.slab_income)}</div><div class="s">interest, taxable dividends</div></div>
+ <div class="stat g"><div class="lbl">Tax-free</div><div class="v">${lakh(s.exempt)}</div><div class="s">tax-free bonds, REIT dividends</div></div>
+ <div class="stat"><div class="lbl">TDS already cut</div><div class="v">${lakh(s.tds)}</div><div class="s">claim in your return</div></div>
+ <div class="stat"><div class="lbl">Estimated tax</div><div class="v">${lakh((s.slab_income||0)*((D.R.settings||{}).tax_rate||0.2)+(s.ltcg||0)*0.125)}</div><div class="s">at ${(((D.R.settings||{}).tax_rate||.2)*100).toFixed(1)}%, before TDS credit</div></div></div>
+ <div class="list"><div class="item tap" onclick="location.href='full.html#tax'"><div class="ic" style="background:#f0f2f6">🧮</div><div class="main"><div class="t">Full tax report</div><div class="m">line by line, REIT splits, capital gains</div></div><span class="chev">›</span></div></div>`:''}
+ <h2 class="sec">Your data</h2>
+ <div class="list">
+  <div class="item tap" onclick="tradeStart()"><div class="ic" style="background:#e3f5ea">＋</div><div class="main"><div class="t">Add a buy or sell</div><div class="m">paste the broker SMS or email, or fill a short form</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="tradesSync()"><div class="ic" style="background:#e3f5ea">🔄</div><div class="main"><div class="t">Update trades from iCloud</div><div class="m">buys and sells added on the Mac</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="phoneImport()"><div class="ic" style="background:#e4effc">⬇️</div><div class="main"><div class="t">Bring in data from the Mac</div><div class="m">the file from "Copy data to iPhone"</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="phoneExport()"><div class="ic" style="background:#e4effc">⬆️</div><div class="main"><div class="t">Save a copy of the data</div><div class="m">backup, or to take it back to the Mac</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="addSms()"><div class="ic" style="background:#e4effc">💬</div><div class="main"><div class="t">Update from bank SMS</div><div class="m">the bank_sms file in iCloud Drive → Shortcuts</div></div><span class="chev">›</span></div>
+  <div class="item tap" onclick="addStatement()"><div class="ic" style="background:#e4effc">🏦</div><div class="main"><div class="t">Add a bank statement</div><div class="m">PDF from SBI or ICICI</div></div><span class="chev">›</span></div></div>
+ <h2 class="sec">All reports</h2>
+ <div class="list">${[['check','Check my returns (full table)'],['portfolio','My portfolio: edit holdings'],['perf','How investments are doing'],['irr','IRR details'],['cash','Risk & reinvest (all tables)'],['tax','Tax'],['runs','Past checks'],['deals','New deals for idle money (full list)']].map(([k,t])=>`<div class="item tap" onclick="location.href='full.html#${k}'"><div class="main"><div class="t" style="font-weight:500">${t}</div></div><span class="chev">›</span></div>`).join('')}</div>
+ <div class="ft">Your data is kept only on this iPhone. Nothing is sent anywhere.<br>This app only reads and reports: it never buys, sells or invests.<br>Version ${window.APP_VERSION||''}</div>`}
+
+/* ---------- navigation ---------- */
+const DRAW={home,inv:invest,pay:payments,plan,more};let cur='home';
+function go(s,view){if(s==='inv'&&view)invView=view;cur=s;document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));
+ document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));DRAW[s]();window.scrollTo(0,0)}
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+function render(){DRAW[cur]()}
+async function refresh(){await load();render();toast('Up to date')}
+(async()=>{$('#s-home').innerHTML='<div class="loading">Opening your portfolio…</div>';
+ await window.PY;
+ try{await load();render()}catch(e){$('#s-home').innerHTML=`<div class="top"><h1>My returns</h1></div><div class="card">Bring in your data to begin: More → Bring in data from the Mac.<div class="muted">${esc(e.message)}</div></div>`}
+})();
+</script>
+</body>
+</html>
