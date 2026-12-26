@@ -7,7 +7,7 @@ import engine, irr, tax, risk, trades
 
 LAST = {}            # last check result, kept until saved
 PHONE = False        # True when running inside the iPhone app
-BUNDLE_SKIP = ("backups/", "cache/upstox", "deals_seen")
+BUNDLE_SKIP = ("backups/", "tax_papers/", "cache/upstox", "deals_seen")
 
 
 class NotFound(Exception):
@@ -83,7 +83,8 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
         if path == "/api/irr":
             return irr.report()
         if path == "/api/tax":
-            return tax.report(one("fy"), one("owner", "You"))
+            rep = tax.report(one("fy"), one("owner", "You"))
+            return {**rep, "due": tax.due(rep)}
         if path == "/api/risk":
             return risk.report()
         if path == "/api/reinvest":
@@ -119,6 +120,10 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
         return res
     if path == "/api/sms":
         return engine.add_sms(b.get("text", ""))
+    if path == "/api/tax_inputs":
+        return tax.save_due(b)
+    if path == "/api/tax_paper":
+        return tax.save_paper(b)
     if path == "/api/tax_split":
         return tax.save_split(b["id"], b.get("split"))
     if path == "/api/statements/remove":

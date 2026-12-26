@@ -107,6 +107,16 @@ DATE_RE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)|(?<!\d)(\d{1,2})[-/.
 AMT_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+|\d+)\.(\d{2})(?![\d])")
 
 
+# the value date after the transaction date. "1.00   7717.58" is an amount and a balance, not a date, so a date in numbers
+# must have the same separator twice and no spaces
+VALUE_DATE_RE = re.compile(r"(?<![\d.,])(?:\d{4}-\d{2}-\d{2}|\d{1,2}([-/.])\d{1,2}\1(?:\d{4}|\d{2})|\d{1,2}[-/. ][A-Za-z]{3,9}[-/., ]+(?:\d{4}|\d{2}))(?![\d.])")
+
+
+def drop_dates(s):
+    """The line without its transaction date and value date."""
+    return VALUE_DATE_RE.sub(" ", DATE_RE.sub(" ", s, count=1), count=1)
+
+
 def parse_date(s):
     m = DATE_RE.search(s)
     if not m:
@@ -179,10 +189,28 @@ def bank_name(text):
     return "SBI" if "SBIN0" in head else None
 
 
+def _join_wrapped(lines):
+    """ICICI PDFs break a balance of a crore or more over the lines around the date line ("22531506.4" above, "6" below)."""
+    out = list(lines)
+    for i in range(1, len(out) - 1):
+        if not re.match(r"\s*\d{1,5}\s+\d\d\.\d\d\.\d{4}\s", out[i]) or len(amounts(DATE_RE.sub(" ", out[i], count=1))) != 1:
+            continue
+        a = re.search(r"\s*(-?\d{7,}\.\d?)$", out[i - 1])
+        if not a:
+            continue
+        for j in range(i + 1, min(i + 3, len(out))):
+            b = re.search(r"(?:^|\s{2,})(\d{1,2})$", out[j])
+            if b and re.search(r"\.\d\d$", a.group(1) + b.group(1)):
+                out[i] = out[i].rstrip() + "   " + a.group(1) + b.group(1)
+                out[i - 1], out[j] = out[i - 1][:a.start()], out[j][:b.start()]
+                break
+    return out
+
+
 def parse_statement(text):
     """Returns (transactions, notes). Handles tab/CSV copies with a header, and free text copied from a PDF or
     net-banking page (one transaction starts at each line that begins with a date)."""
-    lines = [ln.rstrip() for ln in text.replace("\r", "").split("\n")]
+    lines = _join_wrapped([ln.rstrip() for ln in text.replace("\r", "").split("\n")])
     tab = _tabular([ln for ln in lines if ln.strip()])
     if tab is not None:
         return tab, [f"Read {len(tab)} transactions from a table with Debit / Credit columns."]
@@ -222,8 +250,8 @@ def parse_statement(text):
     blocks = [[b[0], " ".join(b[3] + [b[1]] + b[2]), b[1]] for b in blocks]
     tx = []
     for dt, body, first in blocks:
-        rest = DATE_RE.sub(" ", body, count=2)            # drop txn date and value date
-        am = amounts(DATE_RE.sub(" ", first, count=2)) or amounts(rest)   # amounts sit on the date line
+        rest = drop_dates(body)                           # drop txn date and value date
+        am = amounts(drop_dates(first)) or amounts(rest)   # amounts sit on the date line
         if not am:
             continue
         narr = AMT_RE.sub(" ", rest)
@@ -231,6 +259,8 @@ def parse_statement(text):
         narr = re.sub(r"\s+", " ", narr).strip(" -")
         if len(am) >= 2:
             amt, bal = am[-2], am[-1]
+            if re.search(r"\s-\d[\d,]*\.\d\d\s*$", first):      # overdrawn until the linked deposit is swept back
+                bal = -bal
         else:
             amt, bal = am[0], None
         tx.append({"date": dt, "narration": narr, "amount": amt, "balance": bal, "type": None, "sure": False})
@@ -247,6 +277,15 @@ def parse_statement(text):
         if a["balance"] is not None and b["balance"] is not None and abs(abs(b["balance"] - a["balance"]) - b["amount"]) < 0.02:
             b["type"] = "CR" if b["balance"] > a["balance"] else "DR"
             b["sure"] = True
+    # rows of one day printed out of order: the balance before this row is on another row close by
+    for i, t in enumerate(order):
+        if t["type"] or t["balance"] is None:
+            continue
+        near = [x["balance"] for x in order[max(0, i - 4):i] + order[i + 1:i + 4] if x["balance"] is not None]
+        up = any(abs(p + t["amount"] - t["balance"]) < 0.02 for p in near)
+        down = any(abs(p - t["amount"] - t["balance"]) < 0.02 for p in near)
+        if up != down:
+            t["type"], t["sure"] = ("CR" if up else "DR"), True
     unsure = 0
     for t in tx:
         if t["type"]:

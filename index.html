@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612261445"></script>
+<script src="phone.js?v=202612261659"></script>
 </head>
 <body>
 
@@ -500,7 +500,7 @@ function more(){
  <div class="grid2"><div class="stat"><div class="lbl">Taxable at your slab</div><div class="v">${lakh(s.slab_income)}</div><div class="s">interest, taxable dividends</div></div>
  <div class="stat g"><div class="lbl">Tax-free</div><div class="v">${lakh(s.exempt)}</div><div class="s">tax-free bonds, REIT dividends</div></div>
  <div class="stat"><div class="lbl">TDS already cut</div><div class="v">${lakh(s.tds)}</div><div class="s">claim in your return</div></div>
- <div class="stat"><div class="lbl">Estimated tax</div><div class="v">${lakh((s.slab_income||0)*((D.R.settings||{}).tax_rate||0.2)+(s.ltcg||0)*0.125)}</div><div class="s">at ${(((D.R.settings||{}).tax_rate||.2)*100).toFixed(1)}%, before TDS credit</div></div></div>
+ ${T.due&&T.due.has_income?`<div class="stat"><div class="lbl">Balance to pay</div><div class="v">${T.due.year.balance<0?'refund ':''}${lakh(Math.abs(T.due.year.balance))}</div><div class="s">full-year estimate: tax ${lakh(T.due.year.tax)}, less TDS ${lakh(T.due.year.tds)}${T.due.needed.some(x=>x.status!=='done')?'. Not final: papers still needed':''}</div></div>`:`<div class="stat"><div class="lbl">Estimated tax</div><div class="v">${lakh((s.slab_income||0)*((D.R.settings||{}).tax_rate||0.2)+(s.ltcg||0)*0.125)}</div><div class="s">at ${(((D.R.settings||{}).tax_rate||.2)*100).toFixed(1)}%, before TDS credit</div></div>`}</div>
  <div class="list"><div class="item tap" onclick="location.href='full.html#tax'"><div class="ic" style="background:#f0f2f6">🧮</div><div class="main"><div class="t">Full tax report</div><div class="m">line by line, REIT splits, capital gains</div></div><span class="chev">›</span></div></div>`:''}
  <h2 class="sec">Your data</h2>
  <div class="list">

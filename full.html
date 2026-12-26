@@ -76,6 +76,7 @@ header{position:relative}
  nav button{padding:8px 10px;font-size:14px} main{padding:12px 10px 60px}
  .card{padding:14px 12px;border-radius:12px}
  table{display:block;overflow-x:auto;white-space:nowrap;font-size:13px}
+ #dueNeed,#dueCalc,#dueCo,#dueAdv,#dueProf{white-space:normal} #dueNeed,#dueNeed tbody{display:block} #dueNeed tr{display:block;border-bottom:1px solid var(--line);padding:8px 0} #dueNeed td{display:block;border:0;padding:3px 0;text-align:left!important} #dueCalc{display:table;width:100%} #dueCalc td.num,#dueCo td.num,#dueAdv td.num,#dueProf td.num{white-space:nowrap} #dueCo td:first-child,#dueProf td:first-child{min-width:110px}
  td,th{padding:7px 5px} .tiles{grid-template-columns:1fr 1fr;gap:8px} .tile .big{font-size:18px}
  .verdict{font-size:17px} .phoneBtn{display:none} dialog .in{padding:16px}
 }
@@ -91,7 +92,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612261445"></script>
+<script src="phone.js?v=202612261659"></script>
 </head>
 <body>
 <header>
@@ -255,6 +256,19 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
 
 <!-- ============ TAX ============ -->
 <section id="t-tax" class="hidden">
+  <div class="card"><div class="row"><h2 class="grow">Tax to pay</h2>
+    <button class="btn sec small" onclick="taxInDlg()">My income details…</button></div>
+    <p class="muted" id="dueNote"></p>
+    <div class="tiles" id="dueTiles"></div>
+    <div id="dueAsk"></div></div>
+  <div class="card"><h2>Still needed</h2><table id="dueNeed"></table>
+    <p class="muted">Files are kept only in this app's data, on the device where you add them. Adding a file does not change the figures: enter the totals from it below, or ask Claude to read it.</p></div>
+  <div class="card"><div class="row"><h2 class="grow">Profit or loss on trades and funds</h2><button class="btn sec small" onclick="profitDlg(-1)">+ Add a broker</button></div><table id="dueProf"></table>
+    <p class="muted">Click a row to enter its totals from the broker's tax P&amp;L report or the fund's capital gains statement. A row that is still blank is not in the tax figures.</p></div>
+  <div class="card"><h2>Tax already deducted, company by company</h2><table id="dueCo"></table>
+    <p class="muted">"Matches your bank credits" = the bond's payments are exactly its coupon less 10%, so the tax was clearly deducted. "Estimated" = the statements don't show the full amount, so 10% is assumed. The exact figures are in Form 26AS / AIS on the income-tax website: type them in the last column and they are used instead.</p></div>
+  <div class="card"><h2>How the tax is worked out</h2><table id="dueCalc"></table><p class="muted" id="dueLeft"></p></div>
+  <div class="card"><h2>Advance tax dates</h2><table id="dueAdv"></table><p class="muted" id="dueAdvNote"></p></div>
   <div class="card"><div class="row"><h2 class="grow">Investment income for your tax return</h2>
     <select id="taxFy" onchange="loadTax()"></select> <select id="taxOwner" onchange="loadTax()"></select></div>
     <p class="muted" id="taxNote"></p>
@@ -268,7 +282,9 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
     Interest and rent: slab rate, 10% TDS. Dividend: exempt (for FY 2025-26 only where the SPV did not choose the 22% company-tax regime; the trust's notice shows this as "exempt" or "taxable" dividend). Repayment of debt: not taxed until all such repayments add up to more than what you paid for the units.</p></div>
   <div class="card"><h2>Tax-free bond interest</h2><table id="taxEx"></table><p class="muted">Exempt. Report it under exempt income in the return.</p></div>
   <div class="card"><h2>Bonds repaid or sold in the year</h2><table id="taxGain"></table>
-    <p class="muted">Gain = principal back − what you paid. Listed bond held over 12 months: long-term gain taxed at 12.5% (no indexation). Otherwise, and always for unlisted debentures: slab rate. Mutual fund and share sales are not here; use the capital-gains statement from 360 ONE and Zerodha.</p></div>
+    <p class="muted">Gain = principal back − what you paid. Listed bond held over 12 months: long-term gain taxed at 12.5% (no indexation). Otherwise, and always for unlisted debentures: slab rate. Mutual fund and share sales are not here; enter that profit under My income details, from the capital-gains statement.</p></div>
+  <div class="card" id="duePaidCard"><details id="duePaidBox"><summary style="cursor:pointer"><b id="duePaidHead"></b></summary><table id="duePaid"></table>
+    <p class="muted">Only payments marked "Advance tax for this year" are taken off the balance. <span id="duePaidNote"></span></p></details></div>
   <p class="muted" style="padding:0 6px">These are the figures for your return, worked out from your bank statements and portfolio. Rules as understood in Dec 2026; please confirm with your CA before filing, and match the TDS with Form 26AS / AIS.</p>
 </section>
 
@@ -649,10 +665,10 @@ function drawCash(){if(!C)return;
 let T=null;
 async function loadTax(){const fy=$('#taxFy').value||'',ow=$('#taxOwner').value||'You';T=await api(`/api/tax?fy=${encodeURIComponent(fy)}&owner=${encodeURIComponent(ow)}`);
  if(!$('#taxFy').options.length){$('#taxFy').innerHTML=T.fys.map(f=>`<option ${f===T.fy?'selected':''}>${f}</option>`).join('');$('#taxOwner').innerHTML=T.owners.map(o=>`<option ${o===T.owner?'selected':''}>${esc(o)}</option>`).join('')}
- drawTax()}
+ drawDue();drawTax()}
 function drawTax(){const S=T.summary;
  $('#taxNote').innerHTML=`FY ${T.fy} (${fmtD(T.from)} – ${fmtD(T.to)}) · ${esc(T.law)} · bank data for ${T.months.length} months${T.months.length?` (${T.months[0]} to ${T.months[T.months.length-1]})`:''}. Load the statements for any missing months in ① to complete it.`;
- $('#taxTiles').innerHTML=`<div class="tile"><b>Taxed at your slab rate</b><div class="big">₹${inr(S.slab_income)}</div><div class="muted">interest ₹${inr(S.interest)} · dividends ₹${inr(S.dividends)} · REIT/InvIT ₹${inr(S.reit_taxable)}${S.to_confirm?` · plus interest inside ₹${inr(S.to_confirm)} of mixed repayments, to confirm from AIS`:''}</div></div>
+ $('#taxTiles').innerHTML=`<div class="tile"><b>Taxable income (not the tax)</b><div class="big">₹${inr(S.slab_income)}</div><div class="muted">taxed at your slab rate · interest ₹${inr(S.interest)} · dividends ₹${inr(S.dividends)} · REIT/InvIT ₹${inr(S.reit_taxable)}${S.to_confirm?` · plus interest inside ₹${inr(S.to_confirm)} of mixed repayments, to confirm from AIS`:''}</div></div>
  <div class="tile"><b>TDS already deducted</b><div class="big">₹${inr(S.tds)}</div><div class="muted">estimated; check with Form 26AS / AIS</div></div>
  <div class="tile"><b>Exempt income</b><div class="big">₹${inr(S.exempt)}</div><div class="muted">tax-free bonds and exempt REIT/InvIT dividends</div></div>
  <div class="tile"><b>Long-term gains (12.5%)</b><div class="big">₹${inr(S.ltcg)}</div><div class="muted">REIT/InvIT repayment of debt ₹${inr(S.reit_repayment)} (not taxed now)</div></div>`;
@@ -663,6 +679,71 @@ function drawTax(){const S=T.summary;
  $('#taxReit').innerHTML=tb(L.reit,`<tr><th>Trust</th><th class="num">Received ₹</th>${P.map(k=>`<th class="num">${PL[k]} ₹</th>`).join('')}</tr>`,g=>`<tr class="click" onclick="splitDlg('${g.id}')"><td>${esc(g.name)}${g.split_known?'':' <span class="tag">enter split</span>'}</td><td class="num">${inr(g.received)}</td>${P.map(k=>`<td class="num">${g.parts[k]?inr(g.parts[k]):''}</td>`).join('')}</tr>`);
  $('#taxEx').innerHTML=tb(L.exempt,'<tr><th>Bond</th><th class="num">Interest ₹</th></tr>',g=>`<tr><td>${esc(g.name)}</td><td class="num">${inr(g.income)}</td></tr>`);
  $('#taxGain').innerHTML=tb(L.gains,'<tr><th>Bond</th><th>Repaid</th><th class="num">Cost ₹</th><th class="num">Principal back ₹</th><th class="num">Gain ₹</th><th>Tax</th></tr>',g=>`<tr><td>${esc(g.name)}${g.note?`<div class="muted" style="font-size:12px">${esc(g.note)}</div>`:''}</td><td>${fmtD(g.date)}</td><td class="num">${inr(g.cost)}</td><td class="num">${inr(g.proceeds)}</td><td class="num">${g.gain==null?'–':inr(g.gain)}</td><td>${esc(g.kind)}</td></tr>`)}
+/* ---------- tax to pay ---------- */
+const HOW={seen:'matches your bank credits',estimate:'estimated',rough:'rough: whole payout treated as taxable',none:'none'};
+function drawDue(){const U=T.due,N=U.now,Y=U.year,I=U.inputs,ask=[];
+ const bal=v=>v.balance>=0?`₹${inr(v.balance)}`:`₹${inr(-v.balance)} refund`;
+ const rate=`${I.regime==='old'?'old':'new'} regime, top slab ${Math.round(Y.top_rate*100)}%`;
+ $('#dueNote').innerHTML=U.has_income?`${esc(T.fy)} · ${rate}. ${U.over?'For the full year.':'Full-year estimate, with what is known up to today beside it.'} An estimate, not a tax return.`:`<b>Enter your pension and other income first</b> (My income details). Until then the figures below cover your investments and savings interest only.`;
+ const tl=(h,k,sub)=>`<div class="tile" style="cursor:default"><b>${h}</b><div class="big">${k(Y)}</div><div class="muted">${U.over?'':`so far ${k(N)} · `}${sub}</div></div>`;
+ $('#dueTiles').innerHTML=tl('Tax for the year',v=>`₹${inr(v.tax)}`,`on taxable income of ₹${inr(Y.total_income)}, 4% cess included`)
+  +tl('Already deducted (TDS)',v=>`₹${inr(v.tds)}`,'credited against your tax')
+  +tl('Balance to pay',bal,Y.paid?`after advance tax of ₹${inr(Y.paid)}`:'before any advance tax you have paid')
+  +`<div class="tile" style="cursor:default"><b>Tax caused by your investments</b><div class="big">₹${inr(Y.from_investments)}</div><div class="muted">the extra tax for the year because of them, before TDS</div></div>`;
+ const un=U.payments.filter(p=>!p.use),left=U.needed.filter(x=>x.status!=='done');
+ if(left.length)ask.push(`<b>Not final:</b> ${left.length} paper${left.length>1?'s are':' is'} still needed. See the list below.`);
+ if(un.length)ask.push(`₹${inr(un.reduce((a,p)=>a+p.amount,0))} of tax payments in your bank statements are not labelled yet.`);
+ $('#dueAsk').innerHTML=ask.map(a=>`<p style="margin:8px 0 0">${a}</p>`).join('');
+ drawNeed();
+ const kd={interest:'interest',reit:'REIT / InvIT',dividend:'dividend'};
+ $('#dueCo').innerHTML=U.companies.length?'<tr><th>Company</th><th class="num">Income before tax ₹</th><th class="num">TDS from statements ₹</th><th>How known</th><th class="num">TDS in 26AS / AIS ₹</th><th class="num">Difference ₹</th></tr>'
+  +U.companies.map((r,k)=>`<tr><td>${esc(r.name)} <span class="muted">${r.kinds.map(x=>kd[x]).join(', ')}</span></td><td class="num">${inr(r.income)}</td><td class="num">${inr(r.tds)}</td><td class="muted">${HOW[r.how]}</td><td class="num"><input type="number" min="0" step="0.01" style="width:110px;text-align:right" value="${r.actual??''}" onchange="saveActual(${k},this)"></td><td class="num ${r.diff&&Math.abs(r.diff)>=1?'neg':''}">${r.diff==null?'':inr(r.diff)}</td></tr>`).join('')
+  +`<tr><td><b>Total</b></td><td class="num"><b>${inr(U.companies.reduce((a,r)=>a+r.income,0))}</b></td><td class="num"><b>${inr(U.tds_estimated)}</b></td><td></td><td class="num"><b>${inr(U.tds_used)}</b><div class="muted" style="font-size:12px">used</div></td><td></td></tr>`
+  +(U.small.n?`<tr><td class="muted" colspan="6">${U.small.n} more payer${U.small.n>1?'s':''} (₹${inr(U.small.income)} of income) with no tax deducted, such as dividends of ₹10,000 or less from one company.</td></tr>`:''):'<tr><td class="muted">None in this year.</td></tr>';
+ const ln=(t,f,b)=>`<tr><td>${b?`<b>${t}</b>`:t}</td>${U.over?'':`<td class="num">${b?'<b>':''}${inr(f(N))}${b?'</b>':''}</td>`}<td class="num">${b?'<b>':''}${inr(f(Y))}${b?'</b>':''}</td></tr>`;
+ const op=(t,f,b)=>f(N)||f(Y)?ln(t,f,b):'';
+ $('#dueCalc').innerHTML=`<tr><th></th>${U.over?'':'<th class="num">So far ₹</th>'}<th class="num">Full year ₹</th></tr>`
+  +op('Pension',v=>v.pension)+op('Less standard deduction',v=>-v.standard_deduction)+op('NPS annuity',v=>v.nps)+op('Bank interest (savings and linked deposits)',v=>v.savings)+op('Other income',v=>v.other)+ln('Investment income (interest, dividends, REIT / InvIT)',v=>v.investments)+(U.business&&!U.profits_entered?`<tr><td>Day trading, futures and options</td>${U.over?'':'<td class="num muted">not included yet</td>'}<td class="num muted">not included yet</td></tr>`:op('Day trading, futures and options',v=>v.business)+op('Futures and options loss not usable this year',v=>v.fno_left))+op('Less deductions',v=>-v.deductions)+((U.business||U.sales.n)&&!U.profits_entered?`<tr><td>Profit on shares and funds sold</td>${U.over?'':'<td class="num muted">not included yet</td>'}<td class="num muted">not included yet</td></tr>`:op('Profit on shares and funds sold',v=>v.gains))
+  +ln('Taxable income',v=>v.total_income,1)+ln('Tax at the slab rates',v=>v.on_slab)+op('Tax on share and fund profits',v=>v.special)+op('Less rebate',v=>-v.rebate)+op('Surcharge',v=>v.surcharge)+ln('Health and education cess, 4%',v=>v.cess)
+  +ln('Tax for the year',v=>v.tax,1)+ln('Less tax already deducted (TDS)',v=>-v.tds)+op('Less advance tax paid',v=>-v.paid)+ln('Balance to pay (minus = refund)',v=>v.balance,1);
+ $('#dueLeft').innerHTML=`${U.over?'':`"So far" counts ${U.months} month${U.months===1?'':'s'} of pension. "Full year" adds the interest still due by 31 March on what you hold today, dividends and REIT payouts like last January to March (₹${inr(U.same_last_year)}), and savings interest at the last quarter's level. `}${U.unconfirmed?`Investment income includes ₹${inr(U.unconfirmed)} of interest on repaid bonds that is worked out, not confirmed. `:''}${(c=>c.length?`Losses to carry forward if you file on time: ${c.join(', ')}. `:'')([['intraday','same-day trades'],['fno','futures and options'],['short','short-term capital loss'],['long','long-term capital loss']].filter(([k])=>Y.carry[k]).map(([k,t])=>`${t} ₹${inr(Y.carry[k])}`))}Interest for late payment is shown under Advance tax dates. Please have your CA confirm before you pay or file.`;
+ $('#duePaid').innerHTML=U.payments.length?'<tr><th>Date</th><th>Bank</th><th class="num">Amount ₹</th><th>What was it for?</th></tr>'+U.payments.map((p,k)=>`<tr><td>${fmtD(p.date)}</td><td>${esc(p.bank)}</td><td class="num">${inr(p.amount)}</td><td><select onchange="savePay(${k},this.value)">${[['','Not sure yet'],['advance','Advance tax for this year'],['earlier','Arrears / tax for an earlier year'],['house','Probably TDS on a house purchase'],['other','Something else']].map(([v,t])=>`<option value="${v}" ${v===p.use?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join(''):'<tr><td class="muted">None found.</td></tr>';
+ $('#duePaidNote').textContent=U.payments.length&&!un.length&&!U.payments.some(p=>p.use==='advance')?`None of these is for ${T.fy}, so no advance tax is counted as paid.`:'The bank text does not say which year a payment was for; the challan does.';
+ const cnt=U.payments.filter(p=>p.use==='advance').length;$('#duePaidCard').classList.toggle('hidden',!U.payments.length);$('#duePaidBox').open=un.length>0;
+ $('#duePaidHead').textContent=un.length?`${un.length} income-tax payment${un.length>1?'s':''} to label`:cnt?`Income-tax payments counted for ${T.fy}: ${cnt}`:`No income tax paid yet for ${T.fy}. Other tax payments in the bank statements are left out.`;
+ const A=U.advance,showInt=['yes','business','ask'].includes(A.applies);
+ $('#dueAdv').innerHTML='<tr><th>By</th><th class="num">Share</th><th class="num">Total due by then ₹</th><th class="num">Marked as paid by then ₹</th><th class="num">Interest for paying late ₹</th></tr>'+A.steps.map(s=>`<tr><td>${fmtD(s.date)}${s.past?' <span class="tag">passed</span>':''}</td><td class="num">${Math.round(s.share*100)}%</td><td class="num">${inr(s.due)}</td><td class="num">${inr(s.paid_by_then)}</td><td class="num">${!showInt?'':s.past?inr(s.interest):s.interest?`${inr(s.interest)} if missed`:'0'}</td></tr>`).join('');
+ $('#dueAdvNote').innerHTML={no:'The tax left after TDS is under ₹10,000, so advance tax does not apply.',no60:'You are 60 or over. A resident of that age with no business income does not have to pay advance tax; the balance is paid with the return. Futures and options trading counts as business income.',business:`<b>Advance tax applies to you at any age,</b> because day trading and futures and options count as business income. ${(s=>s?`The next date is ${fmtD(s.date)}, when all of it is due.`:'')(A.steps.filter(s=>!s.past).slice(-1)[0])} `,yes:'Advance tax applies because the tax left after TDS is ₹10,000 or more.',ask:'These dates apply if you are under 60. A resident aged 60 or over with no business income does not have to pay advance tax. Choose your age in My income details.'}[A.applies]+(showInt&&A.interest?` <b>Interest for the dates already missed is about ₹${inr(A.interest)}</b>, on top of the balance above. If nothing is paid by 31 March, about ₹${inr(A.monthly)} a month is added from 1 April. The interest leaves out tax on dividends and share profits, which carries none if you pay it by 31 March.`:'')}
+async function taxSend(x){try{await api('/api/tax_inputs',{fy:T.fy,owner:T.owner,...x});await loadTax()}catch(e){toast(e.message)}}
+function saveActual(k,el){taxSend({actual:{[T.due.companies[k].key]:el.value}})}
+function savePay(k,use){taxSend({payment:{key:T.due.payments[k].key,use}})}
+const TIN=[['pension_month','Pension a month, before tax ₹'],['tds_pension','TDS on pension this year ₹'],['nps_year','NPS annuity received in a year ₹'],['nps_month','Month it is paid, 1 to 12 (blank if monthly)'],['other_income','Other income this year (rent, other FDs) ₹'],['fd_interest','Interest on bank deposits still open, up to 31 March ₹'],['tds_other','Other TDS not listed on this page ₹'],['ltcg_other','Other long-term profit or −loss (12.5%) ₹'],['deductions','Deductions (old regime only) ₹']];
+const PK=[['short','Shares and equity funds, held up to 12 months (20%)'],['long','Shares and equity funds, held longer (12.5%)'],['intraday','Same-day share trades (slab rate)'],['fno','Futures and options, after costs (slab rate)'],['slab','Debt funds and others taxed at slab rate']];
+const NEEDFILE='.pdf,.xls,.xlsx,.csv,.txt,.zip,.png,.jpg,.jpeg';
+function drawNeed(){const U=T.due,pill={missing:'<span class="pill p-missing">Needed</span>',file:'<span class="pill p-none">File added, figures to enter</span>',done:'<span class="pill p-received">Entered</span>'};
+ const why=x=>x.how==='bank'?`${fmtD(x.why.from)} to ${fmtD(x.why.to)} is not in the app.${x.why.nps?' Your NPS payment should be in this period.':''}`:x.how==='profit'?(x.why.sales?`₹${inr(x.why.sales)} came in from fund sales. Only the profit is taxed. The combined CAMS and KFintech statement covers all funds.`:'April 2026 onwards'.replace('2026',T.fy.slice(0,4))+', with same-day, futures and options, and delivery trades shown separately.'):x.how==='fd'?`Opened ${fmtD(x.why.opened)}. About ₹${inr(x.why.left)} is still in it, going by the statements. Its interest up to 31 March is taxable, but is not in the figures yet.`:x.how==='26as'?'From the income-tax website. Gives the exact TDS for the table below.':'Enter 0 if nothing was deducted.';
+ $('#dueNeed').innerHTML=U.needed.length?U.needed.map((x,k)=>`<tr><td><b>${esc(x.title)}</b><div class="muted" style="font-size:13px">${why(x)}</div>${x.files.map((f,i)=>`<div style="font-size:13px">📎 ${esc(f)} <a href="#" onclick="paperDrop(${k},${i});return false">remove</a></div>`).join('')}</td><td>${pill[x.status]}</td><td style="white-space:nowrap;text-align:right">${x.how==='bank'?`<button class="btn small" onclick="$$('#nav button')[0].click()">Add in ①</button>`:`<label class="btn sec small" style="cursor:pointer;display:inline-block;background:#e4edf5;color:#2b5a86;padding:4px 10px;border-radius:8px">Add file…<input type="file" accept="${NEEDFILE}" hidden onchange="paperAdd(${k},this)"></label> ${x.how==='26as'?'':`<button class="btn small" onclick="${x.how==='profit'?`profitDlg(${U.profits.findIndex(p=>'profit:'+p.name===x.id)})`:'taxInDlg()'}">Enter</button>`}`}</td></tr>`).join(''):'<tr><td class="muted">Nothing.</td></tr>';
+ const c=v=>v==null?'':inr(v);
+ $('#dueProf').innerHTML=U.profits.length?`<tr><th>Broker or fund</th><th class="num">Up to 12 months ₹</th><th class="num">Held longer ₹</th><th class="num">Same-day ₹</th><th class="num">Futures and options ₹</th><th class="num">At slab rate ₹</th></tr>`+U.profits.map((p,k)=>`<tr class="click" onclick="profitDlg(${k})"><td>${esc(p.name)}${p.entered?'':' <span class="tag">not included yet</span>'}</td>${PK.map(([f])=>`<td class="num ${p.values[f]<0?'neg':''}">${c(p.values[f])}</td>`).join('')}</tr>`).join(''):'<tr><td class="muted">None.</td></tr>'}
+async function paperAdd(k,el){const f=el.files[0];if(!f)return;if(f.size>2e7){toast('That file is larger than 20 MB.');return}
+ try{const u=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));
+  await api('/api/tax_paper',{fy:T.fy,owner:T.owner,item:T.due.needed[k].id,name:f.name,data:btoa(s)});toast(f.name+' added');await loadTax()}catch(e){toast(e.message)}}
+async function paperDrop(k,i){try{await api('/api/tax_paper',{fy:T.fy,owner:T.owner,remove:T.due.needed[k].files[i]});await loadTax()}catch(e){toast(e.message)}}
+function profitDlg(k){const p=T.due.profits[k]||{name:'',values:{}};
+ dlg(`<h2>${p.name?esc(p.name):'Add a broker'}, ${esc(T.fy)}</h2><p class="muted">Total profit for the year from the report. Put a minus before a loss, and 0 where there was nothing. Clear every box to take the row out.</p>
+ <div class="form">${p.name?'':'<label>Broker<input id="pr_name"></label>'}${PK.map(([f,l])=>`<label>${l} ₹<input id="pr_${f}" type="number" step="0.01" value="${p.values[f]??''}"></label>`).join('')}</div>
+ <div class="row" style="margin-top:16px"><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="saveProfit(${k})">Save</button></div>`)}
+async function saveProfit(k){const values={};PK.forEach(([f])=>values[f]=$('#pr_'+f).value);const name=k>=0?T.due.profits[k].name:$('#pr_name').value;
+ try{await api('/api/tax_inputs',{fy:T.fy,owner:T.owner,profit:{name,values}});dlgClose();await loadTax()}catch(e){toast(e.message)}}
+function taxInDlg(){const I=T.due.inputs,o=(l,v)=>l.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
+ dlg(`<h2>My income details, ${esc(T.fy)}</h2><p class="muted">Kept only in this app's data. Savings interest and investment income are read from your statements, so leave them out. Leave a box blank if you don't know the figure yet; enter 0 if there was none. Enter trading and fund profits in the table on the Tax page.</p>
+ <div class="form"><label>Tax regime<select id="ti_regime">${o([['new','New'],['old','Old']],I.regime)}</select></label>
+ <label>Age on 31 March<select id="ti_age">${o([['','Not entered'],['below60','Under 60'],['60to79','60 to 79'],['80plus','80 or over']],I.age)}</select></label>
+ <label>Do you day trade, or trade futures and options?<select id="ti_trades">${o([['','Not entered'],['yes','Yes'],['no','No']],I.trades||'')}</select></label>
+ ${TIN.map(([k,l])=>`<label>${l}<input id="ti_${k}" type="number" step="0.01" value="${I[k]??''}"></label>`).join('')}</div>
+ <div class="row" style="margin-top:16px"><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Cancel</button><button class="btn" onclick="saveTaxIn()">Save</button></div>`)}
+async function saveTaxIn(){const i={regime:$('#ti_regime').value,age:$('#ti_age').value,trades:$('#ti_trades').value};TIN.forEach(([k])=>i[k]=$('#ti_'+k).value);
+ try{await api('/api/tax_inputs',{fy:T.fy,owner:T.owner,inputs:i});dlgClose();await loadTax()}catch(e){toast(e.message)}}
 function splitDlg(id){const g=T.lines.reit.find(x=>x.id===id),sp=g.split_known?g.split:{};const P=[['interest','Interest'],['dividend_exempt','Dividend, exempt'],['dividend_taxable','Dividend, taxable'],['rent','Rent (REITs)'],['repayment','Repayment of debt / capital'],['other','Other income']];
  dlg(`<h2>Payout split: ${esc(g.name)}</h2><p class="muted">From the trust's payout notice or its annual tax statement, enter each part as a % of the payout (or the rupee amounts per unit: the app only uses the proportions).</p>
  <div class="form">${P.map(([k,l])=>`<label>${l}<input id="sp_${k}" type="number" step="0.01" value="${sp[k]??''}"></label>`).join('')}</div>
