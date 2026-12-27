@@ -3,7 +3,7 @@
 import csv, json
 from pathlib import Path
 
-import engine, irr, tax, risk, trades
+import engine, irr, tax, risk, trades, lots
 
 LAST = {}            # last check result, kept until saved
 PHONE = False        # True when running inside the iPhone app
@@ -85,6 +85,10 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
         if path == "/api/tax":
             rep = tax.report(one("fy"), one("owner", "You"))
             return {**rep, "due": tax.due(rep)}
+        if path == "/api/lots":
+            return lots.report()
+        if path == "/api/lots/sell":
+            return lots.what_if(one("id"), one("qty"), one("price"), one("date"))
         if path == "/api/risk":
             return risk.report()
         if path == "/api/reinvest":
@@ -125,7 +129,7 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
     if path == "/api/tax_paper":
         return tax.save_paper(b)
     if path == "/api/tax_split":
-        return tax.save_split(b["id"], b.get("split"))
+        return tax.save_split(b["id"], b.get("split"), b.get("fy"))
     if path == "/api/statements/remove":
         return engine.remove_statement(b.get("id"))
     if path == "/api/save_run":

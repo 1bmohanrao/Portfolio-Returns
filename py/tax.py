@@ -68,12 +68,15 @@ def _credits(a, b):
             continue
         out.append((r["date"], r["holding_id"], float(r["amount"] or 0), float(r["principal"] or 0), r["narration"]))
     res, idx = [], {}
+    bought = {h["id"]: h.get("purchase_date") or "" for h in engine.load_holdings()["holdings"]}
     for dt, hid, amt, pr, narr in out:
         if not hid or not (a.isoformat() <= dt <= b.isoformat()):
             continue
         k = (dt, f"{amt:.2f}")
         if k in idx:                       # same credit from two sources: keep the principal if either knows it
             c = idx[k]
+            if hid in bought and bought.get(c["hid"], "") > dt:      # paid before that bond was bought: it is the issuer's earlier one
+                c["hid"] = hid
             c["principal"] = max(c["principal"], pr)
             if c["hid"].startswith(("div:", "int:")) and not hid.startswith(("div:", "int:")):
                 c["hid"] = hid
@@ -125,7 +128,7 @@ def dividend_payer(narr):
     u = (narr or "").upper()
     if any(w in u for w in ("ESCROW", "TRUST", "NEFT", "IMPS", "RTGS", "UPI/", "SALARY", "REFUND")):
         return None
-    m = re.search(r"(?:ACH/|ACHCR\s+(?:SBIN\w*\s+)?)([A-Z][A-Z0-9 .&-]{2,40})", u)
+    m = re.search(r"(?:ACH/|ACHCR\s+(?:SBIN\w*\s+)?)([A-Z][A-Z0-9 .&-]{2,40})", u) or re.search(r"\bCMS/\s*([A-Z][A-Z .&-]{2,40})/[^/]*DIVIDEND", u)
     if not m:
         return None
     if any(w in u for w in BOND_ISSUERS):
@@ -170,6 +173,7 @@ def report(fy=None, owner="You"):
     a, b = fy_bounds(fy)
     S = engine.settings()
     splits = S.get("reit_splits", {})
+    ais_upto = S.get("tax_ais", {}).get(f"{fy}|{owner}", {}).get("upto") or ""
     H = engine.load_holdings()["holdings"]
     byid = {h["id"]: h for h in H}
     cr = _credits(a, b)
@@ -218,12 +222,14 @@ def report(fy=None, owner="You"):
         else:
             continue
         g = agg.setdefault(key, {"id": h["id"], "name": h["name"], "category": cat, "platform": h.get("platform"),
-                                 "received": 0.0, "income": 0.0, "tds": 0.0, "n": 0})
+                                 "received": 0.0, "income": 0.0, "tds": 0.0, "n": 0, "late": 0.0})
         g["received"] += c["amount"]; g["income"] += inc; g["tds"] += tds; g["n"] += 1
+        g["late"] += inc if c["date"] > ais_upto else 0.0      # received after the last day the AIS covers
 
     hist = engine.load_history()
     for (kind, hid), g in agg.items():
         h = byid.get(hid)
+        g["late"] = g["late"] / g["income"] if g["income"] else 0.0
         if kind == "interest" and h and h["category"] in ("bond", "ptc"):
             g["check"] = _sanity(g, h, a, b, hist)
             if g["check"] and h.get("tds", True):
@@ -240,7 +246,7 @@ def report(fy=None, owner="You"):
             if gross > 10000:
                 g["tds"] = gross - g["income"]; g["income"] = gross
         if kind == "reit":
-            sp = splits.get(g["id"])
+            sp = splits.get(f"{g['id']}|{fy}") or splits.get(g["id"])      # the mix changes from year to year
             g["split_known"] = bool(sp)
             sp = sp or {"interest": 100}
             tot = sum(float(sp.get(k) or 0) for k in REIT_SPLIT_KEYS) or 100
@@ -316,13 +322,14 @@ def report(fy=None, owner="You"):
             "fys": [current_fy(), f"{int(current_fy()[:4]) - 1}-{current_fy()[2:4]}"]}
 
 
-def save_split(hid, split):
+def save_split(hid, split, fy=None):
     s = engine.settings()
     sp = s.get("reit_splits", {})
     if split:
-        sp[hid] = {k: float(split.get(k) or 0) for k in REIT_SPLIT_KEYS}
+        sp[f"{hid}|{fy}" if fy else hid] = {k: float(split.get(k) or 0) for k in REIT_SPLIT_KEYS}
     else:
         sp.pop(hid, None)
+        sp.pop(f"{hid}|{fy}", None)
     s["reit_splits"] = sp
     engine.save_settings(s)
     return sp
@@ -595,6 +602,8 @@ def due(rep, today=None):
     n = lambda k: float(I.get(k) or 0)
     actual = S.get("tax_actual", {}).get(key, {})
     uses = S.get("tax_payments", {}).get(key, {})
+    ais = S.get("tax_ais", {}).get(key, {})             # {"upto": last day with company TDS, "tds": {company key: amount}}
+    receipts = S.get("tax_receipts", {}).get(key, [])   # money received that may be income: use = "" (not settled), "taxable" or "no"
     regime = I["regime"] if I["regime"] in ("new", "old") else "new"
 
     # ---- tax deducted, company by company
@@ -606,8 +615,10 @@ def due(rep, today=None):
             else:
                 gross = g["income"]
             k, name = _deductor(g)
-            r = D.setdefault(k, {"key": k, "name": name, "kinds": [], "income": 0.0, "tds": 0.0, "n": 0, "how": []})
+            r = D.setdefault(k, {"key": k, "name": name, "kinds": [], "income": 0.0, "tds": 0.0, "later": 0.0, "n": 0, "how": []})
             r["income"] += gross; r["tds"] += g["tds"]; r["n"] += 1
+            r["later"] += g["tds"] * g.get("late", 0.0) if kind != "dividend" else 0.0
+            r["dividend"] = r.get("dividend", 0.0) + (g["tds"] if kind == "dividend" else 0.0)
             if kind not in r["kinds"]:
                 r["kinds"].append(kind)
             r["how"].append("seen" if g.get("evidence") == "net" else "none" if not g["tds"] else "rough" if kind == "reit" else "estimate")
@@ -618,10 +629,17 @@ def due(rep, today=None):
         act = actual.get(r["key"])
         r["actual"] = act
         r["diff"] = round(act - r["tds"], 2) if act is not None else None
-        r["used"] = act if act is not None else r["tds"]
+        r["used"], r["ais"] = act if act is not None else r["tds"], None
+        div = r.pop("dividend", 0.0)
+        if ais.get("upto"):
+            r["ais"] = float(ais["tds"].get(r["key"], 0))
+            r["later"] = round(r["later"] + max(div - r["ais"], 0.0) if div else r["later"], 2)      # dividend TDS starts once the year's total passes the limit
+            r["gap"] = round(r["tds"] - r["later"] - r["ais"], 2)       # cut before that day, going by the bank, but not in the AIS
+            if act is None:
+                r["used"] = round(r["ais"] + r["later"], 2)
         rows.append(r)
     rows.sort(key=lambda r: (-r["used"], -r["income"]))
-    small = [r for r in rows if not r["tds"] and r["actual"] is None]
+    small = [r for r in rows if not r["tds"] and not r["ais"] and r["actual"] is None]
     rows = [r for r in rows if r not in small]
     tds_seen = sum(r["used"] for r in rows)
 
@@ -660,6 +678,8 @@ def due(rep, today=None):
         done = len({(int(m[:4]), (int(m[5:]) - 1) // 3) for m in q})
         sav_more = (q[max(q)] * max(4 - done, 0)) if q else 0.0
     std = STD_DEDUCTION[regime]
+    extra = sum(float(x["amount"]) for x in receipts if x.get("use") == "taxable")
+    open_rec = sum(float(x["amount"]) for x in receipts if not x.get("use"))
 
     # ---- profit on trades and fund sales, one row per broker
     saved = S.get("tax_profits", {}).get(key, {})
@@ -675,12 +695,12 @@ def due(rep, today=None):
     pay_m = int(n("nps_month"))
     nps_share = months / 12 if not 1 <= pay_m <= 12 else 1.0 if over or (today.month - 4) % 12 >= (pay_m - 4) % 12 else 0.0
 
-    def view(share, inv, sav, tds):
+    def view(share, inv, sav, tds, more=0.0):
         pension, nps = n("pension_month") * 12 * share, n("nps_year") * (share if share == 1 else nps_share)
         sd = min(std, pension)
         def taxed(inv, profits=True):
-            G = P if profits else {**P, "short": 0.0, "long": 0.0}
-            slab, gains, carry = offset(pension - sd, nps + sav + n("other_income") + G["slab"] + inv, G["short"], G["long"],
+            G = P if profits else {**P, "short": 0.0, "long": 0.0, "slab": 0.0}
+            slab, gains, carry = offset(pension - sd, nps + sav + n("other_income") + extra + more + G["slab"] + inv, G["short"], G["long"],
                                         (n("ltcg_other") + rep["summary"]["ltcg"]) if profits else 0.0, P["intraday"], P["fno"])
             return compute(slab - ded, regime, I["age"], **gains), gains, carry
         t, gains, carry = taxed(inv)
@@ -688,13 +708,14 @@ def due(rep, today=None):
         cut = tds + n("tds_pension") + n("tds_other")
         paid = sum(p["amount"] for p in X["paid"] if p["use"] == "advance")
         return {"pension": round(pension, 2), "standard_deduction": round(sd, 2), "nps": round(nps, 2),
-                "savings": round(sav, 2), "other": round(n("other_income") + P["slab"], 2),
+                "savings": round(sav, 2), "other": round(n("other_income") + extra + P["slab"], 2),
                 "core": round(max(taxed(inv - (div_year if share == 1 else 0.0), False)[0]["tax"] - (cut - div_tds), 0.0), 2), "investments": round(inv, 2), "deductions": ded,
                 "gains": round(sum(gains.values()), 2), "carry": carry,
                 "business": round(max(P["intraday"], 0.0) + P["fno"], 2), "fno_left": carry["fno"], **t, "from_investments": round(t["tax"] - without["tax"], 2),
                 "tds": round(cut, 2), "paid": round(paid, 2), "balance": round(t["tax"] - cut - paid, 2)}
     now = view(months / 12, inv_now, sav_now, tds_seen)
     year = view(1.0, inv_now + inv_more, sav_now + sav_more + n("fd_interest"), tds_seen + tds_more)
+    if_open = view(1.0, inv_now + inv_more, sav_now + sav_more + n("fd_interest"), tds_seen + tds_more, open_rec)["tax"] - year["tax"]
 
     # ---- advance tax, on the full-year figure
     need = max(year["tax"] - year["tds"], 0.0)
@@ -703,7 +724,7 @@ def due(rep, today=None):
     for dt, pc in ((date(y, 6, 15), .15), (date(y, 9, 15), .45), (date(y, 12, 15), .75), (date(y + 1, 3, 15), 1.0)):
         paid = sum(p["amount"] for p in X["paid"] if p["use"] == "advance" and p["date"] <= dt.isoformat())
         # s.425: 1% a month for 3 months on the shortfall (1 month for March). None in June / September when 12% / 36% was paid.
-        # Tax on share profits and dividends carries no such interest if it is paid by 31 March, so it is left out here.
+        # Tax on share and fund profits and dividends carries no such interest if it is paid by 31 March, so it is left out here.
         core, ok = year["core"], {.15: .12, .45: .36}.get(pc, pc)
         short = max(core * pc - paid, 0.0) if paid < core * ok else 0.0
         steps.append({"date": dt.isoformat(), "share": pc, "due": round(need * pc, 2), "paid_by_then": round(paid, 2), "past": dt < today,
@@ -718,11 +739,17 @@ def due(rep, today=None):
             "tds_estimated": round(sum(r["tds"] for r in rows), 2), "tds_used": round(tds_seen, 2),
             "tds_seen": round(sum(r["tds"] for r in rows if r["how"] == "seen"), 2),
             "unconfirmed": round(unconf, 2), "same_last_year": round(same, 2),
+            "ais": {"upto": ais.get("upto"), "read": ais.get("read"), "gaps": [{"name": r["name"], "amount": r["gap"]} for r in rows if r.get("gap", 0) >= 25]},
+            "receipts": receipts, "receipts_open": round(open_rec, 2), "receipts_tax": round(if_open, 2),
             "savings_rows": X["savings"], "payments": X["paid"],
             "sales": {"n": len(X["sales"]), "amount": round(sum(r["amount"] for r in X["sales"]), 2)},
             "advance": {"applies": applies, "need": round(need, 2), "steps": steps,
                         "interest": round(sum(s["interest"] for s in steps if s["past"]), 2) if applies in ("yes", "business", "ask") else 0.0,
                         "march": steps[-1]["interest"], "monthly": round(need * .01, 2)}}
+
+
+def ais_of(rep):
+    return engine.settings().get("tax_ais", {}).get(f"{rep['fy']}|{rep['owner']}", {})
 
 
 def _needed(rep, I, X, profits, actual, papers, today):
@@ -749,7 +776,8 @@ def _needed(rep, I, X, profits, actual, papers, today):
     for f in X["open_fds"]:
         add(f"fd:{f['bank']}:{f['account']}", f"Interest on your {f['bank']} deposit ending {f['account']}",
             {"left": f["left"], "opened": f["opened"]}, I.get("fd_interest") is not None, "fd")
-    add("26as", "Form 26AS and AIS", {}, bool(actual), "26as")
+    upto = ais_of(rep).get("upto")
+    add("26as", "A newer AIS or Form 26AS" if upto else "Form 26AS and AIS", {"upto": upto}, bool(upto and upto >= min(b, today).isoformat()) or bool(actual), "26as")
     if float(I.get("pension_month") or 0):
         add("pension", "Tax deducted from your pension, if any", {}, I.get("tds_pension") is not None, "pension")
     return out
@@ -838,6 +866,13 @@ def save_due(b):
             cur[name] = vals
         else:
             cur.pop(name, None)
+    if b.get("receipt"):
+        use = b["receipt"].get("use", "")
+        if use not in ("", "taxable", "no"):
+            raise ValueError("Choose taxable, not taxable or not settled.")
+        for x in s.get("tax_receipts", {}).get(key, []):
+            if x["id"] == b["receipt"]["id"]:
+                x["use"] = use
     if b.get("payment"):
         use = b["payment"].get("use", "")
         if use not in ("", "advance", "earlier", "house", "other"):
