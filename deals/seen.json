@@ -106,5 +106,11 @@
   "name": "Muthoot Capital",
   "platform": "Wint Wealth",
   "fit": "short"
+ },
+ "grip:2390": {
+  "first_seen": "2026-12-29T13:16",
+  "name": "Navi Finserv Limited",
+  "platform": "Grip",
+  "fit": "short"
  }
 }
