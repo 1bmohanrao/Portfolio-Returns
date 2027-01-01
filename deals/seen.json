@@ -112,5 +112,11 @@
   "name": "Navi Finserv Limited",
   "platform": "Grip",
   "fit": "short"
+ },
+ "wint:INE342T07445": {
+  "first_seen": "2027-01-01T13:12",
+  "name": "Navi Finserv",
+  "platform": "Wint Wealth",
+  "fit": "short"
  }
 }
