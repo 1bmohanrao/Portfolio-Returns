@@ -84,7 +84,8 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
             return irr.report()
         if path == "/api/tax":
             rep = tax.report(one("fy"), one("owner", "You"))
-            return {**rep, "due": tax.due(rep)}
+            U = tax.due(rep)
+            return {**rep, "due": U, "pool": tax.pool_tax(rep, irr.report()["pool"], U)}
         if path == "/api/lots":
             return lots.report()
         if path == "/api/lots/bonds":

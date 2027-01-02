@@ -92,7 +92,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202701020722"></script>
+<script src="phone.js?v=202701020752"></script>
 </head>
 <body>
 <header>
@@ -261,6 +261,7 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
     <p class="muted" id="dueNote"></p>
     <div class="tiles" id="dueTiles"></div>
     <div id="dueAsk"></div></div>
+  <div class="card hidden" id="ptCard"><h2>What your pool earned this year, and what is taxable</h2><table id="ptTab"></table><p class="muted" id="ptNote"></p></div>
   <div class="card"><h2>Still needed</h2><table id="dueNeed"></table>
     <p class="muted">Files are kept only in this app's data, on the device where you add them. Adding a file does not change the figures: enter the totals from it below, or ask Claude to read it.</p></div>
   <div class="card" id="dueRecCard"><h2>Other money received: is it taxable?</h2><table id="dueRec"></table>
@@ -596,16 +597,20 @@ function drawInc(d){$('#incT').innerHTML=d.rows.length?`<tr><th>Holding</th><th>
 
 /* ---------- IRR ---------- */
 let I=null,irrCat='',irrOpen=null;
-async function loadIrr(){I=await api('/api/irr');const p=I.pool;$('#poolAmt').value=p.amount;$('#poolStart').value=p.start;$('#idleRate').value=(p.idle_rate*100).toFixed(2);drawIrr()}
+async function loadIrr(){I=await api('/api/irr');const p=I.pool;$('#poolAmt').value=p.amount;$('#poolStart').value=p.start;$('#idleRate').value=(p.idle_rate*100).toFixed(2);drawIrr();
+ const t=(await api('/api/tax').catch(()=>({}))).pool;if(t)$('#irrTiles').children[1].insertAdjacentHTML('afterend',`<div class="tile"><b>Taxable so far this year</b><div class="big">₹${inr(t.taxable)}</div><div class="muted">from this pool, before TDS · about ₹${inr(t.year)} for the full year · <a href="#" onclick="$('[data-t=tax]').click();return false">see how it is worked out</a></div></div>`)}
 async function savePool(){await api('/api/settings',{pool_amount:Number($('#poolAmt').value),pool_start:$('#poolStart').value,idle_rate:Number($('#idleRate').value)/100});toast('Saved');loadIrr()}
 const ip=x=>x==null?'–':`<span class="${x>=0?'pos':'neg'}">${x.toFixed(1)}%</span>`;
 function drawIrr(){const p=I.pool;
- $('#irrTiles').innerHTML=`<div class="tile"><b>Whole pool return</b><div class="big">${ip(p.irr)} a year</div><div class="muted">₹${inr(p.amount)} on ${fmtD(p.start)} is worth ₹${inr(p.value_now)} today${p.added?` (plus ₹${inr(p.added)} you put in beyond the pool)`:''}${p.withdrawn?` (after ₹${inr(p.withdrawn)} you moved out)`:''}. Includes idle cash at ${(p.idle_rate*100).toFixed(1)}% and the funds.</div></div>
+ $('#irrTiles').innerHTML=`<div class="tile"><b>Fixed pool amount</b><div class="big">₹${inr(p.amount)}</div><div class="muted">since ${fmtD(p.start)}. It changes only if you change it in the box above.${p.withdrawn?` You moved ₹${inr(p.withdrawn)} out.`:''}</div></div>
+ <div class="tile"><b>Earned so far</b><div class="big">₹${inr(p.gain)}</div><div class="muted">on top of the fixed amount, after TDS. Together the pool is worth ₹${inr(p.value_now)} today.</div></div>
+ <div class="tile"><b>Temporary money from you</b><div class="big">₹${inr(p.temp_owed)}</div><div class="muted">${p.temp_owed?'still owed to you, paid back first from the next money that comes in.':'nothing owed to you now.'}<br>${(p.temp||[]).length?p.temp.slice(-3).reverse().map(t=>`₹${inr(t.amount)} added on ${fmtD(t.date)}, ${t.cleared?`all paid back by ${fmtD(t.cleared)}`:`₹${inr(t.back)} paid back so far`}`).join('<br>'):'None used so far.'}</div></div>
+ <div class="tile"><b>Whole pool return</b><div class="big">${ip(p.irr)} a year</div><div class="muted">Includes idle cash at ${(p.idle_rate*100).toFixed(1)}% and the funds.</div></div>
  <div class="tile"><b>What the investments earn</b><div class="big">${ip(p.invest_irr)} a year</div><div class="muted">only while the money is invested · ${Object.entries(I.by_category).filter(([k])=>k!=='taxfree').map(([k,v])=>`${CAT[k].split(' (')[0]} ${v==null?'–':v.toFixed(1)+'%'}`).join(' · ')}</div></div>
  <div class="tile"><b>Cost of idle cash</b><div class="big neg">₹${inr(p.idle_cost)}</div><div class="muted">what the idle money would have earned more if invested · on average ₹${inr(p.idle_avg)} sat idle; it earned ₹${inr(p.idle_interest)}</div></div>
  <div class="tile"><b>How safe the pool is</b>${p.mix.map(m=>`<div class="muted">${esc(m.band)}: <b>${m.pct}%</b> (₹${inr(m.value)})</div>`).join('')}<div class="muted" style="margin-top:4px">Sharpe-style ratio: ${p.sharpe.value==null?esc(p.sharpe.note):`<b>${p.sharpe.value}</b> · ${esc(p.sharpe.note)}`}</div></div>
  <div class="tile"><b>Idle now</b><div class="big">₹${inr(p.idle_now)}</div><div class="muted">ready to reinvest · <a href="#" onclick="$('[data-t=cash]').click();return false">see opportunities</a></div></div>${(p.set_aside||[]).map(s=>`
- <div class="tile"><b>Set aside for the next premium</b><div class="big">₹${inr(s.amount)}</div><div class="muted">${esc(s.name)}, due ${fmtD(s.due)}. From your separate savings: not counted in the pool, the idle cash or the return until it is paid.</div></div>`).join('')}`;
+ <div class="tile"><b>Set aside for the next premium</b><div class="big">₹${inr(s.amount)}</div><div class="muted">${esc(s.name)}, due ${fmtD(s.due)}. From your separate savings: not counted in the pool, the idle cash or the return until it is paid. Then it shows as temporary money, paid back to you from idle cash, so the fixed amount stays the same.</div></div>`).join('')}`;
  const D=p.monthly,mx=Math.max(p.amount,...D.map(d=>d.invested+d.funds+Math.max(d.idle,0)))*1.05;
  $('#bars').innerHTML=D.map(d=>`<div class="stack" title="${fmtD(d.date)}: invested ₹${inr(d.invested)}, funds ₹${inr(d.funds)}, idle ₹${inr(d.idle)}"><i style="height:${100*Math.max(d.idle,0)/mx}%;background:#e0a100"></i><i style="height:${100*d.funds/mx}%;background:#5b8def"></i><i style="height:${100*d.invested/mx}%;background:var(--ok)"></i></div>`).join('')+`<span class="pl" style="bottom:${100*p.amount/mx}%"></span>`;
  $('#barlab').innerHTML=D.map(d=>`<span>${new Date(d.date+'T00:00').toLocaleDateString('en-IN',{month:'short',day:d.date.endsWith('-01')?undefined:'numeric'})}</span>`).join('');
@@ -669,7 +674,16 @@ function drawCash(){if(!C)return;
 let T=null;
 async function loadTax(){const fy=$('#taxFy').value||'',ow=$('#taxOwner').value||'You';T=await api(`/api/tax?fy=${encodeURIComponent(fy)}&owner=${encodeURIComponent(ow)}`);
  if(!$('#taxFy').options.length){$('#taxFy').innerHTML=T.fys.map(f=>`<option ${f===T.fy?'selected':''}>${f}</option>`).join('');$('#taxOwner').innerHTML=T.owners.map(o=>`<option ${o===T.owner?'selected':''}>${esc(o)}</option>`).join('')}
- drawDue();drawTax();loadLots();loadBondCost()}
+ drawDue();drawTax();drawPoolTax();loadLots();loadBondCost()}
+function drawPoolTax(){const p=T.pool;$('#ptCard').classList.toggle('hidden',!p);if(!p)return;const w='style="white-space:normal"',
+ r=(t,v,s)=>Math.abs(v)<1?'':`<tr><td ${w}>${t}</td><td class="num">${v<0?'−':s||'+'} ${inr(Math.abs(v))}</td></tr>`,b=(t,v)=>`<tr><td ${w}><b>${t}</b></td><td class="num"><b>${inr(v)}</b></td></tr>`;
+ $('#ptTab').innerHTML=`<tr><th>From 1 April ${T.from.slice(0,4)}</th><th class="num">₹</th></tr>`+b('Earned by the pool so far, after TDS',p.earned)
+  +r('TDS already deducted',p.tds)+r('Interest counted on idle cash (the Tax page has your real bank interest instead)',-p.idle)
+  +r('Earned on running bonds, SDIs and deals, but not paid yet',-p.running)+r('Growth inside insurance policies, not paid out',-p.policies)
+  +r(p.funds<0?'Loss on funds not sold yet':'Gain on funds not sold yet',-p.funds)+r('Bonds repaid this year: gain or loss from before the pool began',-p.repaid)
+  +b('Taxable so far from the pool',p.taxable)+(T.due.over?'':r('Interest still expected by 31 March',p.more)+b('Taxable from the pool for the full year (estimate)',p.year))
+  +`<tr><td ${w}>Your total taxable income for the year, with pension, NPS, shares and everything else${T.due.over?'':' (estimate)'}</td><td class="num">${inr(p.total_year)}</td></tr>`;
+ $('#ptNote').innerHTML=`The taxable amount so far is ₹${inr(p.interest)} of interest at your slab rate${Math.abs(p.gain)>=1?` and a ${p.gain<0?'loss':'gain'} of ₹${inr(Math.abs(p.gain))} on repaid bonds, mostly long-term (12.5%)`:''}. It is already part of the tax worked out at the top of this page.`}
 let LT={rows:[],sales:[]},BC={rows:[],lacking:[]};
 async function loadBondCost(){BC=T.owner==='You'?await api('/api/lots/bonds'):{rows:[],lacking:[]};$('#bcCard').classList.toggle('hidden',!BC.rows.length);if(!BC.rows.length)return;
  $('#bcNote').innerHTML=`Kept so that the gain or loss is ready when each one is repaid. Tap a row for every purchase and repayment date. The monthly gain on SDIs is taxed as interest when it is paid.${BC.lacking.length?` Purchase details still needed: ${BC.lacking.map(x=>esc(x.name)).join(', ')}.`:''}`;

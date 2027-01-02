@@ -69,11 +69,15 @@ def _credits(a, b):
             continue
         out.append((r["date"], r["holding_id"], float(r["amount"] or 0), float(r["principal"] or 0), r["narration"]))
     res, idx = [], {}
+    deals = {h["id"] for h in engine.load_holdings()["holdings"] if h["category"] == "invoice"}
     bought = {h["id"]: h.get("purchase_date") or "" for h in engine.load_holdings()["holdings"]}
     for dt, hid, amt, pr, narr in out:
         if not hid or not (a.isoformat() <= dt <= b.isoformat()):
             continue
         k = (dt, f"{amt:.2f}")
+        o = idx.get(k)
+        if o and o["hid"] != hid and o["hid"] in deals and hid in deals and engine.norm(o["narration"] or "")[:60] != engine.norm(narr or "")[:60]:
+            k += (hid,)                    # two deals repaid the same amount on the same day
         if k in idx:                       # same credit from two sources: keep the principal if either knows it
             c = idx[k]
             if hid in bought and bought.get(c["hid"], "") > dt:      # paid before that bond was bought: it is the issuer's earlier one
@@ -572,9 +576,10 @@ def _brokers_used(a, b):
     return [k for k in BROKERS if k in seen]
 
 
-def _rest_of_year(rep, owner, after, b):
-    """Interest still to come this year on what is held today, from each payout rule. Returns (income, tds)."""
-    H = [h for h in engine.load_holdings()["holdings"] if (h.get("owner") or "You") == owner and h.get("status") != "closed"]
+def _rest_of_year(rep, owner, after, b, only=None):
+    """Interest still to come this year on what is held today, from each payout rule. Returns (income, tds). only: count just these ids."""
+    H = [h for h in engine.load_holdings()["holdings"] if (h.get("owner") or "You") == owner and h.get("status") != "closed"
+         and (only is None or h["id"] in only)]
     byid = {h["id"]: h for h in H}
     seen = {g["id"]: g for g in rep["lines"]["interest"]}
     inc = tds = 0.0
@@ -767,6 +772,35 @@ def due(rep, today=None):
             "advance": {"applies": applies, "need": round(need, 2), "steps": steps,
                         "interest": round(sum(s["interest"] for s in steps if s["past"]), 2) if applies in ("yes", "business", "ask") else 0.0,
                         "march": steps[-1]["interest"], "monthly": round(need * .01, 2)}}
+
+
+def pool_tax(rep, pool, U, today=None):
+    """This year's pool earnings beside what is taxable from them. The bridge is added up investment by investment, so it closes exactly."""
+    today = today or date.today()
+    a, b = fy_bounds(rep["fy"])
+    if rep["owner"] != "You" or not (a.isoformat() <= pool["start"] <= b.isoformat()):
+        return None
+    H = {h["id"]: h for h in engine.load_holdings()["holdings"]}
+    ids = pool["by_id"]
+    inc = {g["id"]: g for g in rep["lines"]["interest"] if g["id"] in ids}
+    names = {H[i]["name"]: i for i in ids}
+    gains = {}
+    for g in rep["lines"]["gains"]:
+        if g.get("gain") is not None and g["name"] in names:
+            i = names[g["name"]]; gains[i] = gains.get(i, 0.0) + g["gain"]
+    interest, tds = sum(g["income"] for g in inc.values()), sum(g["tds"] for g in inc.values())
+    later = {"funds": 0.0, "policies": 0.0, "running": 0.0, "repaid": 0.0}      # earned in the pool, but not taxed (yet)
+    for i, x in ids.items():
+        h, g = H[i], inc.get(i)
+        k = "funds" if h["category"] in ("mf", "etf") else "policies" if h["category"] == "policy" else "repaid" if h.get("status") == "closed" else "running"
+        later[k] += x - (g["income"] - g["tds"] if g else 0.0) - gains.get(i, 0.0)
+    idle = pool["gain"] - sum(ids.values())
+    gain = sum(gains.values())
+    more = _rest_of_year(rep, "You", today, b, set(ids))[0] if today <= b else 0.0
+    N = U["now"] if U["over"] else U["year"]
+    return {"earned": pool["gain"], "tds": round(tds, 2), "idle": round(idle, 2), **{k: round(v, 2) for k, v in later.items()},
+            "interest": round(interest, 2), "gain": round(gain, 2), "taxable": round(interest + gain, 2),
+            "more": round(more, 2), "year": round(interest + gain + more, 2), "total_year": N["total_income"], "rows": {i: round(x, 2) for i, x in ids.items()}}
 
 
 def ais_of(rep):

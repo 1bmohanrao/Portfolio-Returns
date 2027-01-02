@@ -196,6 +196,7 @@ def pool_fund(today, H, hist, S):
     mix = {}                                  # safety band -> value today
     held = []                                 # open investments and their value today
     spans = []                                # (start, end, cost) of each investment
+    by_id = {}                                # what each investment has earned inside the pool, after TDS
     fresh = {}                                # date -> money brought in from outside the pool (`new_money` holdings)
     set_aside = []                            # next premiums, kept apart: not in the pool's value, idle cash or return
 
@@ -213,7 +214,7 @@ def pool_fund(today, H, hist, S):
                     add(d, -amt)
                 inv_flows.append((d, -amt)); cost += amt; paid += amt
                 fund_buys.append((d, amt))
-            inv_flows.append((today, v)); end_value += v
+            inv_flows.append((today, v)); end_value += v; by_id[h["id"]] = v - paid
             funds.append({"id": h["id"], "name": h["name"], "platform": h.get("platform"), "value": round(v),
                           "cost": round(cost), "as_of": as_of, "sweep": bool(h.get("sweep")),
                           **fund_result(h, paid, v)})
@@ -269,9 +270,11 @@ def pool_fund(today, H, hist, S):
             if d >= ps and d <= today:
                 add(d, float(r["amount"])); inv_flows.append((d, float(r["amount"]))); cr.append((d, float(r["amount"])))
         cost = o + sum(a for d, a in buys if d >= ps)
+        by_id[h["id"]] = sum(a for _, a in cr) - cost
         start = max(min(d for d, _ in buys), ps)
         if h.get("status") != "closed":
             tv = terminal_value(h, [(d, -a) for d, a in buys], cr, today) or cost
+            by_id[h["id"]] += tv
             end_value += tv; invest_val += tv; inv_flows.append((today, tv))
             mix[safety_band(h)] = mix.get(safety_band(h), 0.0) + tv
             held.append({"id": h["id"], "value": round(tv)})
@@ -296,12 +299,22 @@ def pool_fund(today, H, hist, S):
     idle_cost = 0.0
     monthly = []
     d = ps
+    # The pool amount is fixed. Money brought in because a purchase came before the repayments is temporary: the pool owes it
+    # to you and pays it back first, from the next cash that arrives.
+    owed, temp = 0.0, []                      # temp: [{"date", "amount", "back", "cleared"}]
     while d <= today:
-        cash += ev.get(d, 0.0)
-        if d in fresh:
-            added += fresh[d]; flows.append((d, -fresh[d]))
-        if cash < 0:                          # spent more than the pool had: count it as money added
-            added += -cash; flows.append((d, cash)); cash = 0.0
+        cash += ev.get(d, 0.0) - fresh.get(d, 0.0)
+        if cash < 0:
+            added += -cash; owed += -cash; flows.append((d, cash))
+            temp.append({"date": d.isoformat(), "amount": round(-cash, 2), "back": 0.0, "cleared": None}); cash = 0.0
+        elif owed > 0 and cash > 0:
+            back = min(cash, owed)
+            cash -= back; owed -= back; flows.append((d, back))
+            for t in temp:                    # oldest first
+                x = min(back, t["amount"] - t["back"])
+                t["back"] += x; back -= x
+                if not t["cleared"] and t["amount"] - t["back"] < 0.01:
+                    t["cleared"] = d.isoformat()
         if d in out:                          # only money that was idle can leave; it goes back to you
             w = min(out[d], cash)
             withdrawn += w; cash -= w; flows.append((d, w))
@@ -319,11 +332,13 @@ def pool_fund(today, H, hist, S):
     flows.append((today, nav))
     r = xirr(flows)
     mix["Bank / funds"] = mix.get("Bank / funds", 0.0) + cash + sum(f["value"] for f in funds)
-    sharpe = _sharpe(today, nav, pool + added - withdrawn)
+    own = nav - owed                          # what is yours after the pool pays back what it still owes you
+    sharpe = _sharpe(today, own, pool - withdrawn)
     days = max((today - ps).days, 1)
     return {"amount": pool, "start": S["pool_start"], "idle_rate": rate, "categories": S["pool_categories"],
             "exclude_before": S["pool_exclude_before"],
-            "value_now": round(nav), "gain": round(nav - pool - added + withdrawn), "added": round(added), "withdrawn": round(withdrawn),
+            "value_now": round(own), "gain": round(own - pool + withdrawn), "withdrawn": round(withdrawn), "by_id": {k: round(v, 2) for k, v in by_id.items()},
+            "temp_total": round(added), "temp_owed": round(owed), "temp": [{**t, "back": round(t["back"], 2)} for t in temp],
             "irr": None if r is None else round(100 * r, 2),
             "invest_irr": round(100 * inv_rate, 2) if inv_rate else None,
             "idle_now": round(cash), "idle_avg": round(idle_days / days), "idle_interest": round(idle_interest),

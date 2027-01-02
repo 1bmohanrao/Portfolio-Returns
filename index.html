@@ -101,7 +101,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.35)}
 #boot .bx{width:min(80vw,360px);text-align:center}#boot b{font-size:24px}#boot .pb{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #boot .pb i{display:block;height:100%;width:3%;background:#fff;transition:width .4s}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202701020722"></script>
+<script src="phone.js?v=202701020752"></script>
 </head>
 <body>
 
@@ -200,7 +200,8 @@ function home(){
  el.innerHTML=`<div class="top"><div><div class="sub">${hello}</div><h1>My returns</h1></div><div><button class="hbtn" onclick="tradeStart()">＋ Buy / sell</button> <button class="hbtn" onclick="refresh()">↻</button></div></div>
  <div class="hero"><div class="lbl">${poolN().replace('pool','investment pool')} · since ${fd(p.start)}</div>
   <div class="big">${lakh(p.value_now)}</div>
-  <div class="${p.gain>=0?'up':'down'}" style="font-weight:600">${p.gain>=0?'▲':'▼'} ${lakh(Math.abs(p.gain))} earned${p.withdrawn?` · ${lakh(p.withdrawn)} moved out`:''}</div>
+  <div class="${p.gain>=0?'up':'down'}" style="font-weight:600">${lakh(p.amount)} fixed ${p.gain>=0?'+':'−'} ${lakh(Math.abs(p.gain))} earned${p.withdrawn?` − ${lakh(p.withdrawn)} moved out`:''}</div>${p.temp_owed?`<div style="font-size:13px;opacity:.85">Temporary money from you: ${lakh(p.temp_owed)}, paid back first from the next money that comes in</div>`:''}
+  ${(D.T&&D.T.pool)?`<div style="font-size:13px;opacity:.85" onclick="location.href='full.html#tax'">Taxable so far this year: ${lakh(D.T.pool.taxable)} · full year about ${lakh(D.T.pool.year)} ›</div>`:''}
   <div class="row"><div>Pool IRR<b>${pct(p.irr)}</b></div><div>Investments alone<b>${pct(p.invest_irr)}</b></div><div>Lost to idle cash<b>${lakh(p.idle_cost)}</b></div></div></div>
  <div class="grid2">
   <div class="stat ${riskCls}" onclick="go('plan')"><div class="lbl">Risk level</div><div class="v">${esc(rp.rating||'—')}</div><div class="s">your limit ${esc(tg.rating||'—')} · ${riskCls==='g'?'within limit':'above limit'}</div></div>
