@@ -92,7 +92,7 @@ i.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:
 .dataBtn{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:15px}
 header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</style>
 <script src="pyodide/pyodide.js"></script>
-<script src="phone.js?v=202612271331"></script>
+<script src="phone.js?v=202701020722"></script>
 </head>
 <body>
 <header>
@@ -284,8 +284,9 @@ header{position:relative} body{padding-bottom:env(safe-area-inset-bottom)}</styl
     <p class="muted">Each payout mixes interest, dividend, rent and repayment of debt, and each part is taxed differently. Enter the split (in %) from the trust's payout notice or the annual tax statement it sends you (click a row). Until a split is entered, the whole payout is treated as taxable interest, to be safe.<br>
     Interest and rent: slab rate, 10% TDS. Dividend: exempt (for FY 2025-26 only where the SPV did not choose the 22% company-tax regime; the trust's notice shows this as "exempt" or "taxable" dividend). Repayment of debt: not taxed until all such repayments add up to more than what you paid for the units.</p></div>
   <div class="card"><h2>Tax-free bond interest</h2><table id="taxEx"></table><p class="muted">Exempt. Report it under exempt income in the return.</p></div>
+  <div class="card" id="bcCard"><h2>What your bonds and SDIs cost</h2><p class="muted" id="bcNote"></p><table id="bcTab"></table></div>
   <div class="card"><h2>Bonds repaid or sold in the year</h2><table id="taxGain"></table>
-    <p class="muted">Gain = principal back − what you paid. Listed bond held over 12 months: long-term gain taxed at 12.5% (no indexation). Otherwise, and always for unlisted debentures: slab rate. Mutual fund and share sales are not here; enter that profit under My income details, from the capital-gains statement.</p></div>
+    <p class="muted">Gain = principal back − what you paid, without the accrued interest in the price. A short-term loss is set against the long-term gains. Listed bond held over 12 months: long-term gain taxed at 12.5% (no indexation). Otherwise, and always for unlisted debentures: slab rate. Mutual fund and share sales are not here; enter that profit under My income details, from the capital-gains statement.</p></div>
   <div class="card" id="duePaidCard"><details id="duePaidBox"><summary style="cursor:pointer"><b id="duePaidHead"></b></summary><table id="duePaid"></table>
     <p class="muted">Only payments marked "Advance tax for this year" are taken off the balance. <span id="duePaidNote"></span></p></details></div>
   <p class="muted" style="padding:0 6px">These are the figures for your return, worked out from your bank statements and portfolio. Rules as understood in Dec 2026; please confirm with your CA before filing, and match the TDS with Form 26AS / AIS.</p>
@@ -668,8 +669,16 @@ function drawCash(){if(!C)return;
 let T=null;
 async function loadTax(){const fy=$('#taxFy').value||'',ow=$('#taxOwner').value||'You';T=await api(`/api/tax?fy=${encodeURIComponent(fy)}&owner=${encodeURIComponent(ow)}`);
  if(!$('#taxFy').options.length){$('#taxFy').innerHTML=T.fys.map(f=>`<option ${f===T.fy?'selected':''}>${f}</option>`).join('');$('#taxOwner').innerHTML=T.owners.map(o=>`<option ${o===T.owner?'selected':''}>${esc(o)}</option>`).join('')}
- drawDue();drawTax();loadLots()}
-let LT={rows:[],sales:[]};
+ drawDue();drawTax();loadLots();loadBondCost()}
+let LT={rows:[],sales:[]},BC={rows:[],lacking:[]};
+async function loadBondCost(){BC=T.owner==='You'?await api('/api/lots/bonds'):{rows:[],lacking:[]};$('#bcCard').classList.toggle('hidden',!BC.rows.length);if(!BC.rows.length)return;
+ $('#bcNote').innerHTML=`Kept so that the gain or loss is ready when each one is repaid. Tap a row for every purchase and repayment date. The monthly gain on SDIs is taxed as interest when it is paid.${BC.lacking.length?` Purchase details still needed: ${BC.lacking.map(x=>esc(x.name)).join(', ')}.`:''}`;
+ $('#bcTab').innerHTML='<tr><th>Bond</th><th>Next principal</th><th class="num">Cost ₹</th><th class="num">Repays ₹</th><th class="num">Gain ₹</th></tr>'+BC.rows.map((r,k)=>`<tr class="click" onclick="bcDlg(${k})"><td style="white-space:normal;min-width:105px">${esc(r.name)}</td><td style="white-space:normal;min-width:62px">${r.closed?`repaid ${fmtD(r.closed)}`:fmtD(r.next)}</td><td class="num">${inr(r.cost)}</td><td class="num">${inr(r.face)}</td><td class="num ${r.gain<0?'neg':''}">${inr(r.gain)}</td></tr>`).join('')}
+function bcDlg(k){const r=BC.rows[k];
+ dlg(`<h2>${esc(r.name)}</h2><p class="muted">${esc(r.platform)}${r.isin?`, ${esc(r.isin)}`:''}${r.cost_from?`<br>${esc(r.cost_from)}`:''}${r.note?`<br>${esc(r.note)}`:''}</p>
+ <h3>Purchases</h3><table><tr><th>Date</th><th class="num">Units</th><th class="num">Price ₹</th><th class="num">Accrued ₹</th><th class="num">Paid ₹</th></tr>${r.lots.map(l=>`<tr><td>${l.date?fmtD(l.date):'before 2014'}</td><td class="num">${l.units??''}</td><td class="num">${inr2(l.price_paid)}</td><td class="num">${inr2(l.accrued)}</td><td class="num">${inr2(l.total)}</td></tr>`).join('')}</table>
+ <h3>Principal</h3><table><tr><th>Date</th><th class="num">Amount ₹</th><th></th></tr>${r.principal.map(x=>`<tr><td>${fmtD(x[0])}</td><td class="num">${inr2(x[1])}</td><td>${x[2]?'repaid':''}</td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:16px"><span class="grow"></span><button class="btn sec" onclick="dlgClose()">Close</button></div>`)}
 async function loadLots(){LT=T.owner==='You'?await api('/api/lots'):{rows:[],sales:[]};$('#lotCard').classList.toggle('hidden',!LT.rows.length);if(!LT.rows.length)return;
  const q=n=>(+n).toLocaleString('en-IN',{maximumFractionDigits:3}),as=LT.rows.find(r=>r.as_of);
  $('#lotNote').innerHTML=`Original purchases from ${esc(LT.source)}, read ${fmtD(LT.read)}, with brokerage and charges. They cost ₹${inr(LT.cost)} and were worth ₹${inr(LT.value)}${as?` on ${fmtD(as.as_of)}`:''}: a ${LT.gain<0?'loss':'gain'} of <b>₹${inr(Math.abs(LT.gain))}</b>, not taxed until you sell. Tap a share to see each purchase or work out the tax on a sale.`;
@@ -699,7 +708,7 @@ function drawTax(){const S=T.summary;
  const P=['interest','dividend_exempt','dividend_taxable','rent','repayment','other'],PL={interest:'Interest',dividend_exempt:'Dividend (exempt)',dividend_taxable:'Dividend (taxable)',rent:'Rent',repayment:'Repayment of debt',other:'Other'};
  $('#taxReit').innerHTML=tb(L.reit,`<tr><th>Trust</th><th class="num">Received ₹</th>${P.map(k=>`<th class="num">${PL[k]} ₹</th>`).join('')}</tr>`,g=>`<tr class="click" onclick="splitDlg('${g.id}')"><td>${esc(g.name)}${g.split_known?'':' <span class="tag">enter split</span>'}</td><td class="num">${inr(g.received)}</td>${P.map(k=>`<td class="num">${g.parts[k]?inr(g.parts[k]):''}</td>`).join('')}</tr>`);
  $('#taxEx').innerHTML=tb(L.exempt,'<tr><th>Bond</th><th class="num">Interest ₹</th></tr>',g=>`<tr><td>${esc(g.name)}</td><td class="num">${inr(g.income)}</td></tr>`);
- $('#taxGain').innerHTML=tb(L.gains,'<tr><th>Bond</th><th>Repaid</th><th class="num">Cost ₹</th><th class="num">Principal back ₹</th><th class="num">Gain ₹</th><th>Tax</th></tr>',g=>`<tr><td>${esc(g.name)}${g.note?`<div class="muted" style="font-size:12px">${esc(g.note)}</div>`:''}</td><td>${fmtD(g.date)}</td><td class="num">${inr(g.cost)}</td><td class="num">${inr(g.proceeds)}</td><td class="num">${g.gain==null?'–':inr(g.gain)}</td><td>${esc(g.kind)}</td></tr>`)}
+ $('#taxGain').innerHTML=tb(L.gains,'<tr><th>Bond</th><th>Repaid</th><th class="num">Cost ₹</th><th class="num">Principal back ₹</th><th class="num">Gain ₹</th><th>Tax</th></tr>',g=>`<tr><td style="white-space:normal;min-width:130px">${esc(g.name)}${g.note?`<div class="muted" style="font-size:12px">${esc(g.note)}</div>`:''}</td><td>${fmtD(g.date)}</td><td class="num">${inr(g.cost)}</td><td class="num">${inr(g.proceeds)}</td><td class="num">${g.gain==null?'–':inr(g.gain)}</td><td>${esc(g.kind)}</td></tr>`)}
 /* ---------- tax to pay ---------- */
 const HOW={seen:'matches your bank credits',estimate:'estimated',rough:'rough: whole payout treated as taxable',none:'none'};
 function drawDue(){const U=T.due,N=U.now,Y=U.year,I=U.inputs,ask=[];
@@ -720,9 +729,12 @@ function drawDue(){const U=T.due,N=U.now,Y=U.year,I=U.inputs,ask=[];
  $('#dueRec').innerHTML='<tr><th>Date</th><th class="num">Amount ₹</th><th>What it is</th><th>Counted as</th></tr>'+U.receipts.map((r,k)=>`<tr><td>${fmtD(r.date)}</td><td class="num">${inr(r.amount)}</td><td>${esc(r.what)}<div class="muted" style="font-size:13px">${esc(r.note||'')}</div></td><td><select onchange="saveRec(${k},this.value)">${[['','Not settled yet'],['taxable','Taxable'],['no','Not taxable']].map(([v,t])=>`<option value="${v}" ${v===(r.use||'')?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('');
  $('#dueRecNote').innerHTML=U.receipts_open?`₹${inr(U.receipts_open)} is not settled and is <b>not in the tax figures</b>. If all of it is taxable, the tax goes up by about ₹${inr(U.receipts_tax)}.`:'All settled.';
  const kd={interest:'interest',reit:'REIT / InvIT',dividend:'dividend'};
- $('#dueCo').innerHTML=U.companies.length?'<tr><th>Company</th><th class="num">Income before tax ₹</th><th class="num">TDS from statements ₹</th><th>How known</th><th class="num">TDS in 26AS / AIS ₹</th><th class="num">Difference ₹</th></tr>'
+ const oT=U.others.reduce((a,r)=>a+r.tds,0),oI=U.others.reduce((a,r)=>a+r.income,0);
+ $('#dueCo').innerHTML=U.companies.length||U.others.length?'<tr><th>Company</th><th class="num">Income before tax ₹</th><th class="num">TDS from statements ₹</th><th>How known</th><th class="num">TDS in 26AS / AIS ₹</th><th class="num">Difference ₹</th></tr>'
+  +U.others.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.note?`<div class="muted" style="font-size:13px">${esc(r.note)}</div>`:''}</td><td class="num">${r.income?inr(r.income):''}</td><td class="num">${inr(r.tds)}</td><td class="muted">${r.ais!=null?`AIS: ₹${inr(r.ais)}${r.date?', '+fmtD(r.date):''}`:'entered in My income details'}</td><td class="num">${r.ais!=null?inr(r.ais):''}</td><td class="num ${r.diff&&Math.abs(r.diff)>=1?'neg':''}">${r.diff==null?'':inr(r.diff)}</td></tr>`).join('')
   +U.companies.map((r,k)=>`<tr><td>${esc(r.name)} <span class="muted">${r.kinds.map(x=>kd[x]).join(', ')}</span></td><td class="num">${inr(r.income)}</td><td class="num">${inr(r.tds)}</td><td class="muted">${r.ais!=null&&r.actual==null?`AIS: ₹${inr(r.ais)} to ${fmtD(U.ais.upto)}${r.later?`, then estimated ₹${inr(r.later)}`:''}`:HOW[r.how]}</td><td class="num"><input type="number" min="0" step="0.01" style="width:110px;text-align:right" value="${r.actual??''}" onchange="saveActual(${k},this)"></td><td class="num ${r.diff&&Math.abs(r.diff)>=1?'neg':''}">${r.diff==null?'':inr(r.diff)}</td></tr>`).join('')
-  +`<tr><td><b>Total</b></td><td class="num"><b>${inr(U.companies.reduce((a,r)=>a+r.income,0))}</b></td><td class="num"><b>${inr(U.tds_estimated)}</b></td><td></td><td class="num"><b>${inr(U.tds_used)}</b><div class="muted" style="font-size:12px">used</div></td><td></td></tr>`
+  +`<tr><td><b>Total</b></td><td class="num"><b>${inr(U.companies.reduce((a,r)=>a+r.income,0)+oI)}</b></td><td class="num"><b>${inr(U.tds_estimated+oT)}</b></td><td></td><td class="num"><b>${inr(U.tds_used+oT)}</b><div class="muted" style="font-size:12px">counted so far</div></td><td></td></tr>`
+  +(!U.over&&Y.tds-N.tds>=1?`<tr><td class="muted" colspan="6">The full-year TDS of ₹${inr(Y.tds)} at the top is this ₹${inr(N.tds)} plus about ₹${inr(Y.tds-N.tds)} expected on the income still to come by 31 March.</td></tr>`:'')
   +(U.small.n?`<tr><td class="muted" colspan="6">${U.small.n} more payer${U.small.n>1?'s':''} (₹${inr(U.small.income)} of income) with no tax deducted, such as dividends of ₹10,000 or less from one company.</td></tr>`:''):'<tr><td class="muted">None in this year.</td></tr>';
  $('#dueGap').innerHTML=U.ais.gaps.length?`<b>Not in your AIS:</b> ${U.ais.gaps.map(g=>`${esc(g.name)} ₹${inr(g.amount)}`).join(', ')}. Your bank credits suggest this was deducted before ${fmtD(U.ais.upto)}, but it is not counted as paid until it shows in the AIS or Form 26AS.`:'';
  const ln=(t,f,b)=>`<tr><td>${b?`<b>${t}</b>`:t}</td>${U.over?'':`<td class="num">${b?'<b>':''}${inr(f(N))}${b?'</b>':''}</td>`}<td class="num">${b?'<b>':''}${inr(f(Y))}${b?'</b>':''}</td></tr>`;

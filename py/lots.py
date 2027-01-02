@@ -112,3 +112,72 @@ def what_if(hid, qty, price, when=None):
     if qty > have + 1e-6:
         raise ValueError(f"You hold {have:g}.")
     return sell(sh, lots, qty, price, when)
+
+
+# ---------------------------------------------------------------- bonds: data/bond_lots.json
+def load_bonds():
+    return (engine.load_json(engine.DATA / "bond_lots.json", {}) or {}).get("bonds", {})
+
+
+def _repaid(h, b, hist, today):
+    """The principal repayments that have really come: all up to the closing day, or for a running bond those with a credit near the date."""
+    if h.get("status") == "closed":
+        return list(b["principal"])
+    got = [date.fromisoformat(r["date"]) for r in hist if r["holding_id"] == h["id"] and float(r["principal"] or 0)]
+    return [x for x in b["principal"] if x[0] <= today and any(abs((g - date.fromisoformat(x[0])).days) <= 15 for g in got)]
+
+
+def bond_gains(h, a, b, today=None):
+    """Gain on the principal repaid from a to b (ISO dates), one line for long term and one for short term. None when the purchase is not on file.
+    Cost is the price without the accrued interest. A part repayment carries the same part of every purchase."""
+    rec = load_bonds().get(h["id"])
+    if not rec:
+        return None
+    face = sum(x[1] for x in rec["principal"])
+    listed = rec.get("listed") or (h.get("isin") or rec.get("isin") or "").startswith("INE")
+    out = {}
+    for when, amt in _repaid(h, rec, engine.load_history(), today or date.today().isoformat()):
+        if not a <= when <= b:
+            continue
+        whole = sum(l["price_paid"] for l in rec["lots"])
+        units = sum(l.get("units") or 0 for l in rec["lots"])
+        for l in rec["lots"]:
+            part = l["units"] / units if units else l["price_paid"] / whole
+            long = not l["date"] or (listed and _long(l["date"], when))
+            g = out.setdefault("LTCG 12.5%" if long else "slab rate", {"date": when, "cost": 0.0, "proceeds": 0.0, "n": set()})
+            g["cost"] += l["price_paid"] * amt / face
+            g["proceeds"] += amt * part
+            g["date"] = max(g["date"], when); g["n"].add(when)
+    res = []
+    for kind, g in out.items():
+        note = [f"{len(g['n'])} part repayments in the year"] if len(g["n"]) > 1 else []
+        if rec.get("cost_from"):
+            note.append("cost taken as face value")
+        elif rec.get("accrued_estimated"):
+            note.append("accrued interest in the price is worked out, not shown by the site")
+        res.append({"name": h["name"], "date": g["date"], "cost": round(g["cost"], 2), "proceeds": round(g["proceeds"], 2),
+                    "gain": round(g["proceeds"] - g["cost"], 2), "kind": kind, **({"note": "; ".join(note).capitalize() + "."} if note else {})})
+    return res
+
+
+def bond_report(today=None):
+    """Every bond and SDI with its purchases and repayment dates, running ones first by the next repayment."""
+    today = today or date.today().isoformat()
+    B, hist, rows, lacking = load_bonds(), engine.load_history(), [], []
+    for h in engine.load_holdings()["holdings"]:
+        if h["category"] not in ("bond", "ptc", "taxfree"):
+            continue
+        b = B.get(h["id"])
+        if not b:
+            lacking.append({"name": h["name"], "platform": h.get("platform") or "", "invested": h.get("invested")})
+            continue
+        done = [x[0] for x in _repaid(h, b, hist, today)]
+        nxt = None if h.get("status") == "closed" else next((x[0] for x in b["principal"] if x[0] not in done and x[0] > today), None)
+        cost, face = sum(l["price_paid"] for l in b["lots"]), sum(x[1] for x in b["principal"])
+        rows.append({"id": h["id"], "name": h["name"], "category": h["category"], "platform": b["platform"], "isin": b.get("isin") or h.get("isin"),
+                     "closed": h.get("closed_on") if h.get("status") == "closed" else None, "lots": b["lots"],
+                     "cost": round(cost, 2), "accrued": round(sum(l["accrued"] for l in b["lots"]), 2), "face": round(face, 2),
+                     "gain": round(face - cost, 2), "next": nxt, "note": b.get("note"), "cost_from": b.get("cost_from"),
+                     "estimated": bool(b.get("accrued_estimated")), "principal": [[x[0], x[1], x[0] in done] for x in b["principal"]]})
+    rows.sort(key=lambda r: (bool(r["closed"]), r["next"] or "9999", r["name"]))
+    return {"rows": rows, "lacking": lacking}

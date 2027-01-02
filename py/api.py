@@ -87,6 +87,8 @@ def handle(method, path, q=None, b=None, local=True, extra_settings=None):
             return {**rep, "due": tax.due(rep)}
         if path == "/api/lots":
             return lots.report()
+        if path == "/api/lots/bonds":
+            return lots.bond_report()
         if path == "/api/lots/sell":
             return lots.what_if(one("id"), one("qty"), one("price"), one("date"))
         if path == "/api/risk":

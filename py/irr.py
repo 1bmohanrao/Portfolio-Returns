@@ -247,10 +247,10 @@ def pool_fund(today, H, hist, S):
         if pre:
             if engine.grows_inside(h):
                 o = engine.worth_on(h, ps)        # growth before the start date belongs to the time before the pool
-            elif (h["category"] == "ptc" or h.get("amortising")) and h.get("status") != "closed":
+            elif h["category"] == "ptc" or h.get("amortising"):
                 # repays principal every month and older repayments are not all recorded:
                 # what was still owed on the start date = owed today + principal repaid since
-                o = float(h.get("face") or 0) + sum(a for _, a in post_prin)
+                o = (float(h.get("face") or 0) if h.get("status") != "closed" else 0.0) + sum(a for _, a in post_prin)
             else:
                 got = sum(float(r["principal"] or 0) for r in hist if r["holding_id"] == h["id"] and r["date"] < S["pool_start"])
                 o = max(0.0, sum(a for _, a in pre) - got)

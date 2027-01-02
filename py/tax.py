@@ -18,6 +18,7 @@ Rules used (check with your CA before filing):
 from datetime import date
 
 import engine
+import lots
 
 # companies split off from one in the portfolio: they pay (and deduct tax on) their own dividends
 SPLIT_OFF = {"VEDANTA ALUMINIUM": "Vedanta Aluminium"}
@@ -280,6 +281,10 @@ def report(fy=None, owner="You"):
     for h in H:
         if (h.get("owner") or "You") != owner or h["category"] not in ("bond", "ptc", "taxfree"):
             continue
+        known = lots.bond_gains(h, a.isoformat(), b.isoformat()) if h["category"] != "ptc" else None
+        if known is not None:                       # purchase details on file, part repayments included
+            lines["gains"] += known
+            continue
         end = h.get("closed_on") or (h.get("maturity") if h.get("status") == "closed" else None)
         if not end or not (a.isoformat() <= end <= b.isoformat()):
             continue
@@ -300,9 +305,13 @@ def report(fy=None, owner="You"):
         lines[k].sort(key=lambda g: -(g.get("income") or g.get("received") or g.get("gain") or 0))
     reit_parts = {k: round(sum(g["parts"][k] for g in lines["reit"]), 2) for k in REIT_SPLIT_KEYS}
     ok_int = [g for g in lines["interest"] if not g.get("confirm")]
+    short = sum(g["gain"] for g in lines["gains"] if g.get("gain") and g["kind"] == "slab rate")
+    long = sum(g["gain"] for g in lines["gains"] if g.get("gain") and g["kind"].startswith("LTCG"))
+    if short < 0:                                   # a capital loss goes against gains, never against interest or pension
+        short, long = 0.0, long + short
     slab = (sum(g["income"] for g in ok_int) + sum(g["income"] for g in lines["dividend"])
             + reit_parts["interest"] + reit_parts["rent"] + reit_parts["dividend_taxable"] + reit_parts["other"]
-            + sum(g["gain"] for g in lines["gains"] if g.get("gain") and g["kind"] == "slab rate"))
+            + short)
     summary = {
         "slab_income": round(slab, 2),
         "interest": round(sum(g["income"] for g in ok_int), 2),
@@ -311,7 +320,7 @@ def report(fy=None, owner="You"):
         "reit_taxable": round(reit_parts["interest"] + reit_parts["rent"] + reit_parts["dividend_taxable"] + reit_parts["other"], 2),
         "exempt": round(sum(g["income"] for g in lines["exempt"]) + reit_parts["dividend_exempt"], 2),
         "reit_repayment": reit_parts["repayment"],
-        "ltcg": round(sum(g["gain"] for g in lines["gains"] if g.get("gain") and g["kind"].startswith("LTCG")), 2),
+        "ltcg": round(long, 2),
         "tds": round(sum(g["tds"] for k in ("interest", "dividend", "reit") for g in lines[k] if not g.get("confirm")), 2),
     }
     months_covered = sorted({c["date"][:7] for c in cr})
@@ -643,6 +652,18 @@ def due(rep, today=None):
     rows = [r for r in rows if r not in small]
     tds_seen = sum(r["used"] for r in rows)
 
+    # tax deducted outside the investments: kept in My income details, already part of the totals, listed here so it can be seen
+    listed = ais.get("others", [])                      # [{"input": "tds_pension", "name", "note", "income", "tds", "date"}] as in the AIS
+    others = []
+    for k, label in (("tds_pension", "Pension"), ("tds_other", "Other tax deducted")):
+        entries = [x for x in listed if x.get("input") == k]
+        if not n(k) and not entries:
+            continue
+        found = round(sum(float(x.get("tds") or 0) for x in entries), 2) if entries else None
+        others.append({"key": k, "name": ", ".join(x["name"] for x in entries) or label, "note": "; ".join(x["note"] for x in entries if x.get("note")),
+                       "income": round(sum(float(x.get("income") or 0) for x in entries), 2), "tds": round(n(k), 2), "ais": found,
+                       "diff": round(found - n(k), 2) if found is not None else None, "date": max((x.get("date") or "" for x in entries), default="")})
+
     # ---- income
     X = _statement_extras(a, b) if owner == "You" else {"savings": [], "paid": [], "sales": [], "open_fds": []}
     for p in X["paid"]:
@@ -734,7 +755,7 @@ def due(rep, today=None):
     return {"key": key, "inputs": I, "has_income": bool(n("pension_month") or n("nps_year") or n("other_income")),
             "months": months, "over": over, "business": business,
             "profits": profits, "profits_entered": any(r["entered"] for r in profits),
-            "needed": _needed(rep, I, X, profits, actual, S.get("tax_papers", {}).get(key, []), today) if owner == "You" else [], "now": now, "year": year, "companies": rows,
+            "needed": _needed(rep, I, X, profits, actual, S.get("tax_papers", {}).get(key, []), today) if owner == "You" else [], "now": now, "year": year, "companies": rows, "others": others,
             "small": {"n": len(small), "income": round(sum(r["income"] for r in small), 2)},
             "tds_estimated": round(sum(r["tds"] for r in rows), 2), "tds_used": round(tds_seen, 2),
             "tds_seen": round(sum(r["tds"] for r in rows if r["how"] == "seen"), 2),
